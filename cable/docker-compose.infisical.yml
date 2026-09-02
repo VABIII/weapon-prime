@@ -1,0 +1,38 @@
+# Optional Infisical stack — run alongside main compose:
+# docker compose -f docker-compose.yml -f docker-compose.infisical.yml up -d
+
+services:
+  infisical-db:
+    image: postgres:16-alpine
+    container_name: infisical-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: infisical
+      POSTGRES_PASSWORD: infisical_dev_password
+      POSTGRES_DB: infisical
+    volumes:
+      - infisical_pgdata:/var/lib/postgresql/data
+
+  infisical-redis:
+    image: redis:7-alpine
+    container_name: infisical-redis
+    restart: unless-stopped
+
+  infisical:
+    image: infisical/infisical:latest
+    container_name: infisical
+    restart: unless-stopped
+    ports:
+      - "8088:8080"
+    environment:
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      AUTH_SECRET: "dev-infisical-auth-secret-change-in-prod"
+      DB_CONNECTION_URI: "postgresql://infisical:infisical_dev_password@infisical-db:5432/infisical"
+      REDIS_URL: "redis://infisical-redis:6379"
+      SITE_URL: "http://localhost:8088"
+    depends_on:
+      - infisical-db
+      - infisical-redis
+
+volumes:
+  infisical_pgdata:

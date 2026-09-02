@@ -1,0 +1,15 @@
+[Unit]
+Description=CLM Host Monitor
+After=network.target docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/clm-host-monitor
+ExecStart=/usr/bin/dotnet /opt/clm-host-monitor/ClmHostMonitor.dll
+Restart=always
+RestartSec=10
+Environment=DOTNET_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://0.0.0.0:5080
+
+[Install]
+WantedBy=multi-user.target

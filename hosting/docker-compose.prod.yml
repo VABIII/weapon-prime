@@ -1,0 +1,53 @@
+# Production Docker Compose for T440 — bind mounts under /srv/clm/prod
+# Copy to /srv/clm/prod/compose/docker-compose.prod.yml on the server.
+# Secrets: Infisical or /etc/clm/*.env — do not commit real passwords.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cable-db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vern}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-cabledb}
+    volumes:
+      - /srv/clm/prod/postgres:/var/lib/postgresql/data
+
+  minio:
+    image: minio/minio:latest
+    container_name: cable-minio
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    command: server /data --console-address ":9001"
+    volumes:
+      - /srv/clm/prod/minio:/data
+
+  # cable-api: build or pull image when ready for containerized API on prod
+  # cable-api:
+  #   build: ../../../cable/CableApi
+  #   container_name: cable-api
+  #   restart: unless-stopped
+  #   ports:
+  #     - "5265:8080"
+  #   env_file: /etc/clm/cable-api.env
+  #   depends_on:
+  #     - postgres
+  #     - minio
+
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   container_name: cloudflared
+  #   restart: unless-stopped
+  #   command: tunnel run
+  #   environment:
+  #     TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set token}
+
+# Failover: point bind mounts at /srv/clm/mirror/... per runbooks/02-failover-prod-to-mirror.md

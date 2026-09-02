@@ -1,0 +1,49 @@
+{
+  "name": "mercury_redux",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:caverns": "npx playwright test --grep 'caverns'",
+    "test:scraping": "npx playwright test --grep 'scraping'",
+    "test:validation": "npx playwright test --grep 'validation'",
+    "scrape:caverns": "npx playwright test venues/example.spec.ts --grep \"caverns venue scraping with advanced scraper\"",
+    "scrape:caverns:debug": "npx playwright test venues/example.spec.ts --grep \"caverns venue scraping with advanced scraper\" --headed --debug",
+    "scrape:caverns:headed": "npx playwright test venues/example.spec.ts --grep \"caverns venue scraping with advanced scraper\" --headed",
+    "scrape:caverns:slow": "npx playwright test venues/example.spec.ts --grep \"caverns venue scraping with advanced scraper\" --headed --slow-mo=1000",
+    "scrape:standalone": "npx tsx scripts/scrape-venues.ts",
+    "scrape:standalone:debug": "npx tsx scripts/scrape-venues.ts --debug",
+    "mercury:main": "node --env-file=.env --import tsx src/mercury-orchestrator.ts",
+    "mercury:signal": "npx tsx -e \"import { fetchSignalEventData } from './src/mercury-orchestrator'; fetchSignalEventData().then(console.log).catch(console.error)\"",
+    "mercury:tivoli": "npx tsx -e \"import { fetchTivoliEventData } from './src/mercury-orchestrator'; fetchTivoliEventData().then(console.log).catch(console.error)\"",
+    "mercury:caverns": "npx tsx -e \"import { fetchCavernEventData } from './src/mercury-orchestrator'; fetchCavernEventData().then(console.log).catch(console.error)\"",
+    "mercury:barrelhouse": "npx tsx -e \"import { fetchBarrelhouseEventData } from './src/mercury-orchestrator'; fetchBarrelhouseEventData().then(console.log).catch(console.error)\"",
+    "mercury:barking-legs": "npx tsx -e \"import { fetchBarkingLegsEventData } from './src/mercury-orchestrator'; fetchBarkingLegsEventData().then(console.log).catch(console.error)\"",
+    "scrape:all": "npx tsx scripts/scrape-all-venues.ts",
+    "scrape:all:sqlite": "npx tsx scripts/scrape-all-venues.ts --db=sqlite",
+    "scrape:all:all": "npx tsx scripts/scrape-all-venues.ts --db=all",
+    "generate:master": "npx tsx scripts/generate-event-master.ts",
+    "barrelhouse:service": "npx tsx src/services/barrelhouse-services.ts",
+    "install:browsers": "npx playwright install",
+    "report": "npx playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.7.2",
+    "tsx": "^4.7.0"
+  },
+  "dependencies": {
+    "csv-writer": "^1.6.0",
+    "minio": "^8.0.5",
+    "mongodb": "^6.3.0",
+    "mssql": "^12.0.0",
+    "pg": "^8.11.3",
+    "sharp": "^0.33.5",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.6"
+  }
+}

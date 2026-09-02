@@ -1,0 +1,37 @@
+@cable_HostAddress = http://localhost:5265
+@cableIngestKey = your-ingest-key
+
+### Health
+GET {{cable_HostAddress}}/api/health
+Accept: application/json
+
+### Cities
+GET {{cable_HostAddress}}/api/cities
+Accept: application/json
+
+### Venues (Chattanooga)
+GET {{cable_HostAddress}}/api/venues?cityCode=CHAT
+Accept: application/json
+
+### Events
+GET {{cable_HostAddress}}/api/events?cityCode=CHAT
+Accept: application/json
+
+### Ingest (set @cableIngestKey; omit header if Development + empty key)
+POST {{cable_HostAddress}}/api/ingest/events
+Content-Type: application/json
+X-Cable-Ingest-Key: {{cableIngestKey}}
+
+{
+  "events": [
+    {
+      "venueGuid": "11111111-1111-4111-8111-111111110001",
+      "eventArtist": "Example",
+      "eventDate": "2026-06-01",
+      "eventTime": "20:00",
+      "eventLink": "https://example.com/tickets/1"
+    }
+  ]
+}
+
+###

@@ -1,0 +1,13 @@
+[Unit]
+Description=CLM warm sync prod to mirror
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/clm/warm-sync.env
+ExecStart=/usr/local/bin/clm-warm-sync.sh
+User=root
+
+[Install]
+WantedBy=multi-user.target

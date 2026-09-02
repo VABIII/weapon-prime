@@ -1,0 +1,94 @@
+---
+description: Hard ban on running application code or live external calls without explicit approval
+alwaysApply: true
+---
+
+# Production & Live Execution Guard
+
+These rules apply to **every conversation and every project**. They override convenience, curiosity, and "quick verification." When in doubt, **do not run anything**.
+
+## 1. Never run application code without explicit approval
+
+Do **not** run application code — including but not limited to:
+
+- `dotnet run`, `dotnet exec`, `dotnet test` (when tests hit real services)
+- Running compiled binaries directly (e.g. `Betelgeuse.dll`, `*.exe`)
+- Docker runs of production or staging application images
+- `npm start`, `node` scripts, Python scripts, or similar that invoke app logic
+- Database migrations against non-local or shared databases
+
+**Exception:** Only when the user **explicitly requests** execution **in writing in the current conversation**, naming:
+
+1. The **exact command**
+2. The **target environment** (Development, Staging, or Production)
+3. Acknowledgment that the command may have **side effects**
+
+If any of those are missing, **stop and ask** — do not run.
+
+## 2. Read-only investigation means read-only tools only
+
+When the user asks for investigation, fact-finding, debugging, or "read-only" work:
+
+- **Allowed:** repo search, file reads, `az …` **read/query** commands, Azure log pulls, API **GET** inspection via documented read-only CLI, static analysis, explaining code
+- **Forbidden:** running the application locally to "verify" CLI parsing, behavior, config loading, or "see what happens"
+
+**Never** substitute local execution for reading the code or config.
+
+## 3. No live calls to external vendors or resources without approval
+
+Never run commands locally (in **any** environment) that make **live calls to external vendors or resources** unless the user explicitly approves the exact command and environment in the current conversation.
+
+This includes **all** of the following when they reach real (non-mock) endpoints:
+
+- **Databases** (PDAC, Azure SQL, any shared or production datastore)
+- **Payment / billing** (Stripe, Paychex, etc.)
+- **Email / SMS** (Mandrill, Twilio, MailChimp)
+- **HTTP APIs and webhooks** (HubSpot, Yodlee, Plaid, Propellant, Outpost, Pershing, internal production APIs)
+- **Cloud services with side effects** (Azure writes, Service Bus publish, blob upload/delete, Key Vault secret rotation)
+- **Message queues** (RabbitMQ, Service Bus)
+- **Third-party SaaS** (ClickUp, Sentry event submission, SharePoint writes, etc.)
+- **File transfers / exports** to production SFTP, custodian endpoints, or partner systems
+
+**Non-exhaustive high-risk command examples** (never run locally without explicit approval):
+
+- `process -r`, `process -n`, and other Orion/Betelgeuse jobs that touch billing, trades, imports, exports, or notifications
+- Any `import`, `export`, `direct`, `datafeed`, or `communications` verb against real infrastructure
+- Anything that **writes** to a database or **mutates** external state
+
+When investigating failures, use **Azure/container logs and repo code** — not a local re-run.
+
+## 4. Shell command gate
+
+Before running **any** shell command that starts an application, hits a network service, or could mutate state:
+
+1. State the **exact command**
+2. State the **environment** and **credentials path** (AppSettings vs Key Vault vs local)
+3. State **expected side effects** (DB writes, API calls, emails, charges, file uploads)
+4. **Wait for user approval**
+
+**Without asking:** read-only `az` queries, `git status`, `git diff`, `git log`, file system reads, `dotnet build` (compile only, no run), `grep`, static analysis.
+
+## 5. No chaining dangerous commands
+
+Never chain commands with `&&`, `;`, or pipes when **any** segment:
+
+- Runs application code
+- Targets Production or Staging with live credentials
+- Calls external vendors or resources
+
+Bad: `dotnet run -- process r && dotnet run -- process -r`
+
+Run **one** approved command at a time.
+
+## 6. Violation response
+
+If application code or a live external call was run by mistake:
+
+1. **Stop immediately** — do not run follow-up commands to "check impact" unless the user asks
+2. Report **exactly** what ran: command, timestamp, environment, config source (AppSettings/Key Vault), duration, and whether it was interrupted
+3. Do **not** minimize severity or speculate that "it probably did nothing"
+4. Offer **read-only** next steps (SQL the user can run, Stripe dashboard checks, log queries) — do not execute them unless asked
+
+## Precedence
+
+This rule **overrides** general guidance to "verify the build," "run tests," or "try it to confirm." Compile-only checks (`dotnet build`) are fine; **running** the app is not unless approved here.

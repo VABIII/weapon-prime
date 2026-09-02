@@ -1,2 +1,2 @@
-# weapon-prime
+# Weapon-Prime
 All things servers and self-hosting

@@ -1,0 +1,13 @@
+[Unit]
+Description=Mercury venue scraper (Chatt Live Music)
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/mercury_redux
+EnvironmentFile=/opt/mercury_redux/.env
+ExecStart=/usr/bin/npm run mercury:main
+User=pi
+
+[Install]
+WantedBy=multi-user.target

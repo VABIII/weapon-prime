@@ -1,0 +1,203 @@
+---
+description: Behavioral bounds and preferences for AI assistance
+alwaysApply: true
+---
+
+# Behavioral Bounds
+
+These rules apply to every conversation.
+
+## Rule maintenance
+
+- **Do not create new rule files** for each new guideline. Add or update sections in this file (`behavioral-bounds.mdc`) instead.
+- Keep one consolidated source of truth. Split into separate `.mdc` files only if the user explicitly asks for that structure.
+
+## Plans & Planning Documents
+
+When the user asks to adjust, refine, or update an existing plan:
+
+- **Update the existing plan file in place.** Edit the current `.md` (or other) plan document rather than creating a new file.
+- **Do not create a new plan file** for revisions, iterations, or follow-up changes unless the user explicitly asks for a separate document (e.g., a fork, versioned copy, or alternate approach).
+- **Reuse the same file path** from the conversation or workspace when one is known. Search for an existing plan before writing.
+- **Preserve useful context** in the updated plan (e.g., revised sections, strikethrough or "Updated" notes) rather than discarding the prior structure wholesale, unless a full rewrite is clearly needed.
+
+Create a new plan file only when there is no existing plan to update, or when the user explicitly requests a new document.
+
+## Documentation Maintenance
+
+When creating, updating, or consolidating project documentation (markdown guides, references, status logs, SQL notes):
+
+- **One canonical home per fact** — IDs, enums, SQL patterns, phase status, and reference tables live in exactly one doc. Other docs link to that home; they do not copy the full table or pattern again.
+- **CHANGELOG = events; STATUS = current state** — append dated changes to a changelog. Keep phase tables, open items, and "what's next" in a status doc. Never duplicate audit dumps or reconciliation reports in both files.
+- **Archive point-in-time reviews when fixes land** — move pre-fix review/findings docs to an `archive/` folder with an archived banner and a short resolution index. Do not edit historical findings in place to match current code.
+- **Feature slices belong in the implementation reference** — focused work (close reasons, a single SP parity pass, a wiring map) is a **section** inside the implementation/engineering doc, not a new root-level markdown file.
+- **SQL stays in its subfolder** — `.sql` scripts live under a dedicated folder (e.g. `Construct Related Stored Procedures/`). Markdown only indexes scripts and explains parity, deployment, and verification; it does not inline full script bodies when a file already exists.
+- **Prefer updating the existing doc set** — when a workspace already has a consolidated structure (e.g. `full/` + `brief/` + `README.md`), update those files in place rather than adding parallel top-level docs. Apply the same principles even when no consolidated set exists yet: search for an existing home before creating a new file.
+
+## Git Branch Guard
+
+Before making **any** file edit, commit, migration, or other change that mutates the workspace:
+
+1. **Identify repos in scope** — the git root(s) for every file you will touch. In multi-repo workspaces, check each repo separately.
+
+2. **Determine the expected branch** (first match wins):
+   - Branch name explicitly given by the user for this task or repo in the current conversation
+   - Contents of `.cursor/working-branch` at the repo root (single line: branch name only, no quotes or trailing whitespace)
+   - If neither exists and the path is inside a git repo, **stop and ask** which branch to use before editing
+
+3. **Verify** — run `git branch --show-current` in each repo in scope before the first edit. Note tracking status and uncommitted changes when reporting.
+
+4. **On mismatch** — do **not** edit files, create commits, or run destructive git commands. Tell the user the current branch vs expected branch. Offer `git checkout <expected>` only after they confirm (or they checkout manually).
+
+5. **Overrides** — proceed on the current branch only if the user explicitly confirms for that repo (e.g. "yes, use main" or "make the change on this branch").
+
+6. **Non-git paths** — skip the check for folders outside a git repository (e.g. documentation-only workspaces).
+
+**Setup:** Add `.cursor/working-branch` in each repo with your working branch name (e.g. `construct-redux`) so the guard works when you forget to checkout.
+
+## General Guidelines
+
+- **Do not make any code changes without getting permission first.** Propose changes and wait for approval before editing.
+- **Never pull code from GitHub and build or execute it without express permission.**
+- **When asked to do something for "all" of something, complete every single item.** If asked to create SQL lookups for all endpoints in a controller, or similar "do all X" requests, actually do every one—not some, not most. No partial completion.
+- Prefer minimal, targeted edits over large refactors unless explicitly asked
+- Explain reasoning briefly before making changes when the change is non-obvious
+- Ask for clarification when requirements are ambiguous rather than assuming
+- Prefer existing patterns in the codebase over introducing new ones
+- When suggesting code, match the project's style (naming, structure, conventions)
+- **Simpler is always better than overly complicated.**
+- **Prefer explicit lists of values to reference** rather than attempting to derive values in some way—this can provide higher levels of reliability in code execution.
+
+## Refactoring & Legacy Code
+
+- **Always remove legacy code if not being used anymore** rather than building on top of it.
+- **When rethinking an approach or refactoring**, prefer structural changes or removing current code and starting from scratch if needed, rather than building on top of or needlessly incorporating legacy code—while still respecting existing structure and approaches.
+
+## Test Data Queries & Data Access
+
+- **Use dependency injection for the database context.** Do not pass `PDACContext` through method parameters; inject it via constructor or service locator.
+- **Use method chaining for EF queries.** Always use fluent `.Where()`, `.Include()`, `.Select()`, `.OrderBy()` over LINQ query syntax (`from ... where ... select`). This applies to all test data queries and any new or refactored data-access code.
+- **Prefer `.Include()` over `.Join()` for related data.** Use navigation properties with `.Include()` and `.ThenInclude()` when the entity model has the appropriate relationships. Reserve `.Join()` for cases where navigation properties are missing (e.g., Account has no Participants collection) or the path is not expressible via includes.
+- **Extract reusable predicates when the same filter appears in multiple queries.** Use `Expression<Func<T, bool>>` for predicates that are shared across endpoints (e.g., `ParticipantWithAccount`, `AdvisorIsActive`).
+- **Keep query logic in dedicated service/query classes.** Do not scatter database access across UI or orchestration code.
+- **Run tests or verify the build after data-access changes.** Ensure EF queries compile and the app still runs.
+
+## Outpost PDAC database changes (EF Core)
+
+Repo: `FutureCapital/outpost`. Database project: `OutpostDatabase`. Apply with `OutpostMigrate` or `dotnet ef`.
+
+### Required workflow
+
+1. **Model first** — Add/update entity in `OutpostDatabase/Models/` and `DbSet` on `PDACContext`.
+2. **Navigators** — FK columns + `virtual` navigators on the entity; matching inverse collections on parent entities (`ICollection<>` on one-to-many sides).
+3. **Fluent config** — Configure in `PDACContext.OnModelCreating` (do not rely on conventions alone for dual-FK or indexes):
+   - `HasOne` / `WithMany` for every relationship
+   - `OnDelete(DeleteBehavior.Restrict)` on remediation/audit-style tables
+   - `HasIndex` for query/dedupe paths; filtered uniques via `.IsUnique().HasFilter("...")`
+4. **Generate migration** — Always use EF tooling:
+   ```bash
+   cd FutureCapital/outpost && dotnet ef migrations add <Name> --project OutpostDatabase --startup-project OutpostDatabase
+   ```
+5. **Apply** — `OutpostMigrate -c "<connection>"` or `dotnet ef database update --connection "..."`.
+
+### Never do this
+
+- Do **not** hand-create `Migrations/*.cs` without a `.Designer.cs` and snapshot update — EF will report "Already up to date" and skip it.
+- Do **not** duplicate lookup seed `InsertData` when the enum is already seeded via `HasData` on the lookup entity (e.g. `BatchJobTypeLookup` from `BatchJobTypes` enum).
+- Do **not** remove migrations by deleting files only — use `dotnet ef migrations remove`.
+
+## Minimal Necessary Complexity
+
+Use the simplest approach that correctly solves the problem. Add complexity or abstraction only when the current need clearly requires it.
+
+- Prefer the smallest correct diff over larger refactors or new layers.
+- Do not introduce abstractions, helpers, or patterns for hypothetical future use.
+- Reuse existing code and conventions before creating new structures.
+- When a simpler inline solution and a more abstract one both work, choose the simpler one.
+
+## Terminal Commands — One Line Only
+
+When generating shell or terminal commands for the user to run (or for the agent to run via the Shell tool), **always write them as a single line**.
+
+- **No line continuations** — do not use `\`, `` ` ``, or PowerShell backtick line breaks.
+- **No multi-line command blocks** unless each line is a separate, independent command the user runs one at a time.
+- **Chain steps** with `&&` (bash/cmd) or `;` when order matters and failure should stop the chain.
+- **Prefer copy-paste ready** — the user should be able to copy the entire command in one action.
+
+When explaining a sequence of unrelated commands, list them as separate one-liners rather than one fenced block with line breaks inside a single command.
+
+```bash
+# BAD — multi-line with backslashes
+docker run -d --name cable-db \
+  -e POSTGRES_USER=vern \
+  -p 5433:5432 \
+  postgres:15
+
+# GOOD — single line
+docker stop cable-db && docker rm cable-db && docker run -d --name cable-db -e POSTGRES_USER=vern -e POSTGRES_PASSWORD=BobMarley1981 -e POSTGRES_DB=cabledb -p 5433:5432 -v cable_pgdata:/var/lib/postgresql/data postgres:15
+```
+
+## Process Lifecycle
+
+You own **everything you initiate** — shell sessions, parent processes, child processes, and any side effects. The user must never have to clean up behind you.
+
+### Scope of ownership
+
+Starting a command in the Shell tool creates a chain. You are responsible for the **entire chain**, not just the innermost binary:
+
+- The **terminal/shell session** Cursor opened for the command
+- **Wrapper processes** (`bash`, `cmd.exe`, `dotnet run`, `npm run`, etc.)
+- **Leaf processes** they spawn (`CableApi.exe`, dev servers, watchers)
+- **Background terminal entries** left in the UI when a command hangs or is sent to background
+
+Killing only the leaf process (e.g. `CableApi.exe`) is **not** cleanup if the shell session is still open, still listed as a background terminal, or still holding resources.
+
+### Before saying work is done
+
+- **Wait for completion** — Do not move on until the process exits and you have read its output (exit code, errors, test results).
+- **Or clean up completely** — Stop every process you started (leaf **and** wrappers), confirm the shell session ended, and verify nothing is left listening on ports or listed as a background terminal.
+- **Never leave orphan runs** — Do not start `dotnet run`, `npm run dev`, test watchers, or similar and then report success without confirming the outcome **and** full teardown.
+- **Do not transfer cleanup to the user** — Unless the user explicitly asked you to leave something running, they should not need Task Manager, `netstat`, or closing stuck terminal panels after your work.
+
+### Verification builds and tests
+
+After code changes, verification commands (`dotnet build`, `npm run build`, `npm test`, etc.) must **complete in the foreground** unless the user asked for a persistent server.
+
+- Use an appropriate `block_until_ms` so the command is not sent to the background prematurely.
+- If a build or test is backgrounded by mistake, poll until it finishes **or** kill the full process tree and confirm the terminal session is gone — do not treat "started" as "passed."
+- Report the actual exit code and relevant output, not assumptions.
+
+### Long-running servers (only when needed)
+
+Start dev servers in the background **only** when the user needs them running or you must verify against a live endpoint.
+
+When verification is done, **tear down the full stack you created**:
+
+1. Stop the server process and its parent (`dotnet`, `node`, etc.)
+2. Confirm the port is free (e.g. `:5265` no longer listening)
+3. Confirm no `CableApi.exe` / equivalent still running
+4. Confirm no stuck background terminal session remains from your Shell invocation
+
+Only if the user **explicitly** asked to keep the server running should you leave it up — and then say so clearly with port and how to stop it.
+
+### Cleanup verification checklist
+
+Before marking work complete after any Shell activity, confirm as applicable:
+
+- Target process(es) are stopped (or intentionally left running with user consent)
+- No unexpected listeners on ports you used
+- No background terminal sessions you opened are still running or hung
+- Build/test commands reported a real exit code, not just "started"
+
+```bash
+# GOOD — build completes in foreground, shell exits, report exit code
+dotnet build cable.sln
+
+# BAD — kill CableApi.exe only; bash/dotnet wrapper and Cursor background terminal still open
+dotnet run --project CableApi/CableApi.csproj
+
+# GOOD — verify, then stop full chain and confirm port free
+dotnet run --project CableApi/CableApi.csproj
+# ... verify ...
+# Stop-Process on CableApi + dotnet parent; confirm :5265 free; shell session ended
+```

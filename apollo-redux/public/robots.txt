@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /messages
+Disallow: /venues/*/community
+Disallow: /venues/*/events/*/community
+
+Sitemap: http://localhost:5173/sitemap.xml
