@@ -3,7 +3,6 @@
 import { Page } from '@playwright/test';
 import { BaseVenueScraper } from './base';
 import { VenueEvent, ScrapingConfig } from './types';
-import { DateNormalizer } from './date-normalizer';
 
 export class CavernsScraper extends BaseVenueScraper {
   constructor(page: Page, config: ScrapingConfig) {
@@ -131,8 +130,7 @@ export class CavernsScraper extends BaseVenueScraper {
     await this.saveEvents(allEvents);
 
     // Expand date ranges and return cleaned data without internal properties
-    const expandedEvents = this.expandDateRanges(allEvents);
-    return this.cleanEventDataForOutput(expandedEvents);
+    return this.finalizeEvents(allEvents);
   }
 
   /**
@@ -186,7 +184,6 @@ export class CavernsScraper extends BaseVenueScraper {
         '.event-date', '[class*="date"]', '.date', 'time', '[class*="time"]',
         '.event-info .date', '.event-details .date'
       ]);
-      const date = DateNormalizer.normalizeDate(rawDate);
 
       // Extract time information
       const time = await this.extractTextWithPage(page, [
@@ -205,7 +202,7 @@ export class CavernsScraper extends BaseVenueScraper {
       return {
         eventVenue: venue.trim(),
         eventArtist: artist.trim(),
-        eventDate: date.trim(),
+        eventDate: rawDate.trim(),
         eventTime: time.trim(),
         eventLink: eventLink,
         eventImgSrc: imageUrl.trim()

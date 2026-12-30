@@ -11,6 +11,9 @@
  * - "12/04/2025"
  * - And many other common formats
  */
+/** Dash-like characters used in venue date ranges (hyphen, en/em dash, minus, etc.). */
+export const DATE_RANGE_SEPARATOR = /[\u2010-\u2015\u2212\u2013\u2014-]/;
+
 export class DateNormalizer {
   private static monthMap: { [key: string]: string } = {
     'jan': 'January', 'feb': 'February', 'mar': 'March', 'apr': 'April',
@@ -20,6 +23,41 @@ export class DateNormalizer {
     'june': 'June', 'july': 'July', 'august': 'August',
     'september': 'September', 'october': 'October', 'november': 'November', 'december': 'December'
   };
+
+  private static monthIndexMap: { [key: string]: number } = {
+    jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3,
+    may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7,
+    sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10,
+    dec: 11, december: 11,
+  };
+
+  /**
+   * True when the string looks like a multi-day range (e.g. "February 3–4", "April 29–May 3").
+   */
+  public static isDateRangeString(dateString: string): boolean {
+    if (!dateString?.trim()) return false;
+    return new RegExp(`^(.+?)\\s*${DATE_RANGE_SEPARATOR.source}\\s*(.+)$`).test(dateString.trim());
+  }
+
+  /**
+   * Expand a raw scraped date to one or more normalized "Month Day, Year" strings.
+   * Ranges become one entry per day; single dates pass through normalizeDate.
+   */
+  public static expandEventDates(dateString: string): string[] {
+    if (!dateString || dateString.trim() === '') {
+      return [dateString];
+    }
+    const trimmed = dateString.trim();
+    if (trimmed.toLowerCase().includes('error')) {
+      return [trimmed];
+    }
+
+    const expanded = this.tryExpandDateRange(trimmed);
+    if (expanded) {
+      return expanded;
+    }
+    return [this.normalizeDate(trimmed)];
+  }
 
   /**
    * Normalizes a date string to "Month Day, Year" format
@@ -38,6 +76,10 @@ export class DateNormalizer {
       // Handle the specific problematic format: "Event date & time Oct 16, 202508:00 PM (UTC-400) America/New_York"
       if (cleaned.includes('Event date & time')) {
         cleaned = this.extractDateFromEventString(cleaned);
+      }
+
+      if (this.isDateRangeString(cleaned)) {
+        return cleaned;
       }
       
       // Try to parse as a Date object first (handles ISO dates, etc.)
@@ -263,5 +305,109 @@ export class DateNormalizer {
    */
   public static normalizeDates(dateStrings: string[]): string[] {
     return dateStrings.map(date => this.normalizeDate(date));
+  }
+
+  private static tryExpandDateRange(dateString: string): string[] | null {
+    const rangeMatch = dateString.match(
+      new RegExp(`^(.+?)\\s*${DATE_RANGE_SEPARATOR.source}\\s*(.+)$`)
+    );
+    if (!rangeMatch) {
+      return null;
+    }
+
+    const startPart = rangeMatch[1].trim();
+    const endPart = rangeMatch[2].trim();
+
+    try {
+      const startDate = this.parseEventDatePart(startPart);
+      const endDate = this.parseEventDatePart(endPart, {
+        year: startDate?.year,
+        month: startDate?.month,
+      });
+
+      if (!startDate || !endDate) {
+        return null;
+      }
+
+      const dates: string[] = [];
+      const current = new Date(startDate.year, startDate.month, startDate.day);
+      const end = new Date(endDate.year, endDate.month, endDate.day);
+
+      if (end < current) {
+        return null;
+      }
+
+      while (current <= end) {
+        dates.push(this.formatDate(current));
+        current.setDate(current.getDate() + 1);
+      }
+
+      return dates.length > 0 ? dates : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Parse "November 12", "May 3", "Nov 12, 2025", or "14" (day only with fallback month).
+   */
+  private static parseEventDatePart(
+    dateString: string,
+    fallback?: { year?: number; month?: number }
+  ): { year: number; month: number; day: number } | null {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    const currentDay = now.getDate();
+
+    const withYear = dateString.match(/^(\w+)\s+(\d+),\s*(\d{4})$/i);
+    if (withYear) {
+      const month = this.monthIndexMap[withYear[1].toLowerCase()];
+      const day = parseInt(withYear[2], 10);
+      const year = parseInt(withYear[3], 10);
+      if (month === undefined || day < 1 || day > 31) return null;
+      return { year, month, day };
+    }
+
+    const fullMatch = dateString.match(/^(\w+)\s+(\d+)$/i);
+    if (fullMatch) {
+      const month = this.monthIndexMap[fullMatch[1].toLowerCase()];
+      const day = parseInt(fullMatch[2], 10);
+      if (month === undefined || day < 1 || day > 31) return null;
+      const year =
+        fallback?.year ??
+        this.determineYear(month, day, currentYear, currentMonth, currentDay);
+      return { year, month, day };
+    }
+
+    const dayOnlyMatch = dateString.match(/^(\d+)$/);
+    if (dayOnlyMatch && fallback?.month !== undefined) {
+      const day = parseInt(dayOnlyMatch[1], 10);
+      if (day < 1 || day > 31) return null;
+      const month = fallback.month;
+      const year =
+        fallback.year ??
+        this.determineYear(month, day, currentYear, currentMonth, currentDay);
+      return { year, month, day };
+    }
+
+    return null;
+  }
+
+  private static determineYear(
+    eventMonth: number,
+    eventDay: number,
+    currentYear: number,
+    currentMonth: number,
+    currentDay: number
+  ): number {
+    const eventDateThisYear = new Date(currentYear, eventMonth, eventDay);
+    const currentDate = new Date(currentYear, currentMonth, currentDay);
+    const endOfYear = new Date(currentYear, 11, 31);
+
+    if (eventDateThisYear >= currentDate && eventDateThisYear <= endOfYear) {
+      return currentYear;
+    }
+    return currentYear + 1;
   }
 }

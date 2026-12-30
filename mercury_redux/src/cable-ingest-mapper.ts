@@ -1,4 +1,5 @@
 import type { VenueEvent } from './venue-scrapers';
+import { DateNormalizer } from './venue-scrapers/date-normalizer';
 import { resolveVenueGuid } from './cable-constants';
 
 export type CableIngestItem = {
@@ -63,30 +64,42 @@ export function venueEventToCableIngestItem(
   scraperKey: string,
   e: VenueEvent
 ): CableIngestItem | null {
+  const items = venueEventToCableIngestItems(scraperKey, e);
+  return items[0] ?? null;
+}
+
+export function venueEventToCableIngestItems(
+  scraperKey: string,
+  e: VenueEvent
+): CableIngestItem[] {
   const venueGuid = resolveVenueGuid(scraperKey, e.eventVenue);
   if (!venueGuid) {
     console.warn(`No Cable VenueGuid for scraper=${scraperKey} venue=${e.eventVenue}`);
-    return null;
+    return [];
   }
 
-  const eventDate = normalizeToIsoDate(e.eventDate);
-  if (!eventDate) {
-    console.warn(`Skipping event (unparseable date): ${e.eventArtist?.slice(0, 40)}`);
-    return null;
-  }
-
+  const normalizedDates = DateNormalizer.expandEventDates(e.eventDate);
   const eventTime = normalizeEventTime(e.eventTime);
   const link = e.eventLink?.trim();
   const artist = e.eventArtist?.trim();
 
-  return {
-    venueGuid,
-    eventArtist: artist || undefined,
-    eventDate,
-    eventTime,
-    eventLink: link || undefined,
-    eventImgSrc: e.eventImgSrc?.trim() || undefined,
-  };
+  const out: CableIngestItem[] = [];
+  for (const normalized of normalizedDates) {
+    const eventDate = normalizeToIsoDate(normalized);
+    if (!eventDate) {
+      console.warn(`Skipping event (unparseable date): ${e.eventArtist?.slice(0, 40)}`);
+      continue;
+    }
+    out.push({
+      venueGuid,
+      eventArtist: artist || undefined,
+      eventDate,
+      eventTime,
+      eventLink: link || undefined,
+      eventImgSrc: e.eventImgSrc?.trim() || undefined,
+    });
+  }
+  return out;
 }
 
 export function venueEventsToCableIngestItems(
@@ -95,8 +108,7 @@ export function venueEventsToCableIngestItems(
 ): CableIngestItem[] {
   const out: CableIngestItem[] = [];
   for (const ev of events) {
-    const item = venueEventToCableIngestItem(scraperKey, ev);
-    if (item) out.push(item);
+    out.push(...venueEventToCableIngestItems(scraperKey, ev));
   }
   return out;
 }

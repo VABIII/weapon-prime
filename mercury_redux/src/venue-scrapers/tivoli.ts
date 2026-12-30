@@ -3,7 +3,6 @@
 import { Page } from '@playwright/test';
 import { BaseVenueScraper } from './base';
 import { VenueEvent, ScrapingConfig } from './types';
-import { DateNormalizer } from './date-normalizer';
 
 export class TivoliScraper extends BaseVenueScraper {
   constructor(page: Page, config: ScrapingConfig) {
@@ -64,9 +63,7 @@ export class TivoliScraper extends BaseVenueScraper {
     // Save the data
     await this.saveEvents(allEvents);
     
-    // Expand date ranges and return cleaned data without internal properties
-    const expandedEvents = this.expandDateRanges(allEvents);
-    return this.cleanEventDataForOutput(expandedEvents);
+    return this.finalizeEvents(allEvents);
   }
 
   /**
@@ -135,7 +132,6 @@ export class TivoliScraper extends BaseVenueScraper {
       // Extract data using the specific CSS selectors provided
       const artist = await this.extractTextWithPage(page, ['.ve-page__title']);
       const rawDate = await this.extractTextWithPage(page, ['div.ve-page__dates > div.ve-page__detail-value']);
-      const date = DateNormalizer.normalizeDate(rawDate);
       const time = await this.extractTextWithPage(page, ['div.ve-page__time > div.ve-page__detail-value']);
       const venue = await this.extractTextWithPage(page, ['div.ve-page__venue > div.ve-page__detail-value > span']);
       
@@ -173,7 +169,7 @@ export class TivoliScraper extends BaseVenueScraper {
       return {
         eventVenue: venue.trim() || 'Tivoli Theatre',
         eventArtist: artist.trim(),
-        eventDate: date.trim(),
+        eventDate: rawDate.trim(),
         eventLink: eventLink,
         eventTime: time.trim(),
         eventImgSrc: imageSrc.trim()

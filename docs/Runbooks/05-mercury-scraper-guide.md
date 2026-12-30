@@ -57,6 +57,16 @@ Single venue:
 cd "C:/Users/tbeng/Desktop/weapon-prime/mercury_redux" && npm run mercury:signal
 ```
 
+## Multi-day date ranges
+
+Venues sometimes publish one listing for several consecutive days (for example Tivoli `February 3–4`). Mercury handles this in one place for **all** scrapers:
+
+1. Scrapers store the **raw** date text from the page.
+2. `BaseVenueScraper.finalizeEvents()` calls `DateNormalizer.expandEventDates()` to split ranges into one event per day, each normalized to `Month Day, Year`.
+3. Cable ingest uses the same helper so a stray range string still becomes multiple `yyyy-MM-dd` ingest rows.
+
+Run unit checks: `cd mercury_redux && npm run test:dates`.
+
 ## Verification
 
 - Console shows `created=` / `updated=` from Cable ingest

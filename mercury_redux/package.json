@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "test": "npx playwright test",
+    "test:dates": "npx tsx --test src/venue-scrapers/date-normalizer.test.ts",
     "test:caverns": "npx playwright test --grep 'caverns'",
     "test:scraping": "npx playwright test --grep 'scraping'",
     "test:validation": "npx playwright test --grep 'validation'",

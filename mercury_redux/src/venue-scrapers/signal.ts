@@ -3,7 +3,6 @@
 import { Page } from '@playwright/test';
 import { BaseVenueScraper } from './base';
 import { VenueEvent, ScrapingConfig } from './types';
-import { DateNormalizer } from './date-normalizer';
 
 export class SignalScraper extends BaseVenueScraper {
   constructor(page: Page, config: ScrapingConfig) {
@@ -91,8 +90,7 @@ export class SignalScraper extends BaseVenueScraper {
     await this.saveEvents(allEvents);
     
     // Expand date ranges and return cleaned data without internal properties
-    const expandedEvents = this.expandDateRanges(allEvents);
-    return this.cleanEventDataForOutput(expandedEvents);
+    return this.finalizeEvents(allEvents);
   }
 
   /**
@@ -188,7 +186,6 @@ export class SignalScraper extends BaseVenueScraper {
         rawDate = marathon.date;
         if (!time.trim()) time = marathon.time;
       }
-      const date = DateNormalizer.normalizeDate(rawDate);
       
       // Try multiple image selectors since the XPath was invalid
       let imageSrc = '';
@@ -221,7 +218,7 @@ export class SignalScraper extends BaseVenueScraper {
       return {
         eventVenue: 'The Signal',
         eventArtist: title.trim(),
-        eventDate: date.trim(),
+        eventDate: rawDate.trim(),
         eventLink: eventLink,
         eventTime: time.trim(),
         eventImgSrc: imageSrc.trim()

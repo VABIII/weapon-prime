@@ -3,7 +3,6 @@
 import { Page } from '@playwright/test';
 import { BaseVenueScraper } from './base';
 import { VenueEvent, ScrapingConfig } from './types';
-import { DateNormalizer } from './date-normalizer';
 
 export class BarkingLegsScraper extends BaseVenueScraper {
   constructor(page: Page, config: ScrapingConfig) {
@@ -70,8 +69,7 @@ export class BarkingLegsScraper extends BaseVenueScraper {
     await this.saveEvents(allEvents);
     
     // Expand date ranges and return cleaned data without internal properties
-    const expandedEvents = this.expandDateRanges(allEvents);
-    return this.cleanEventDataForOutput(expandedEvents);
+    return this.finalizeEvents(allEvents);
   }
 
   /**
@@ -84,7 +82,6 @@ export class BarkingLegsScraper extends BaseVenueScraper {
       
       // Extract date information and normalize it
       const rawDate = await this.extractText(element, ['.event-date']);
-      const date = DateNormalizer.normalizeDate(rawDate);
       
       // Extract time information
       const time = await this.extractText(element, ['.event-time-localized-start']);
@@ -104,7 +101,7 @@ export class BarkingLegsScraper extends BaseVenueScraper {
       return {
         eventVenue: venue,
         eventArtist: artist.trim(),
-        eventDate: date.trim(),
+        eventDate: rawDate.trim(),
         eventLink: fullLink,
         eventTime: time.trim(),
         eventImgSrc: imageUrl.trim()

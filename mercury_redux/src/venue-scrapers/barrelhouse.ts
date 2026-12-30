@@ -3,7 +3,6 @@
 import { Page } from '@playwright/test';
 import { BaseVenueScraper } from './base';
 import { VenueEvent, ScrapingConfig } from './types';
-import { DateNormalizer } from './date-normalizer';
 
 export class BarrelhouseScraper extends BaseVenueScraper {
   constructor(page: Page, config: ScrapingConfig) {
@@ -65,8 +64,7 @@ export class BarrelhouseScraper extends BaseVenueScraper {
     await this.saveEvents(allEvents);
     
     // Expand date ranges and return cleaned data without internal properties
-    const expandedEvents = this.expandDateRanges(allEvents);
-    return this.cleanEventDataForOutput(expandedEvents);
+    return this.finalizeEvents(allEvents);
   }
 
   /**
@@ -142,17 +140,16 @@ export class BarrelhouseScraper extends BaseVenueScraper {
         const dateTimeMatch = rawDateTime.match(/Event date & time\s+(\w+)\s+(\d+),\s*(\d{4})(\d{2}):(\d{2})\s*(AM|PM)/i);
         if (dateTimeMatch) {
           const [, month, day, year, hour, minute, ampm] = dateTimeMatch;
-          const dateString = `${month} ${day}, ${year}`;
-          date = DateNormalizer.normalizeDate(dateString);
+          date = `${month} ${day}, ${year}`;
           time = `${hour}:${minute} ${ampm}`;
         } else {
           // Fallback: try to extract just the date part
           const dateMatch = rawDateTime.match(/Event date & time\s+(\w+\s+\d+,\s*\d{4})/i);
           if (dateMatch) {
-            date = DateNormalizer.normalizeDate(dateMatch[1]);
+            date = dateMatch[1];
             time = rawDateTime; // Keep original as fallback
           } else {
-            date = DateNormalizer.normalizeDate(rawDateTime);
+            date = rawDateTime;
             time = rawDateTime;
           }
         }
@@ -161,7 +158,7 @@ export class BarrelhouseScraper extends BaseVenueScraper {
         const rawDate = await this.extractTextWithPage(page, ['.event-date', '.date', '[class*="date"]']);
         const rawTime = await this.extractTextWithPage(page, ['.event-time', '.time', '[class*="time"]', '[class*="doors"]']);
         
-        date = DateNormalizer.normalizeDate(rawDate);
+        date = rawDate.trim();
         time = rawTime.trim();
       }
       
