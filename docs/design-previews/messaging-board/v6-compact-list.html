@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V6 — Compact List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --night: #14365d; --mandarin: #d85c27; --mauve: #A96762; --deep: #2F5C8F; --off: #FAF9F6; --grey: #6C757D; --grey2: #A9A9A9; --border: #e3e0da; --row-hover: #f5f3ef; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Roboto, sans-serif; background: var(--off); color: #333; font-size: 14px; }
+    .preview-banner { background: var(--mandarin); color: #fff; text-align: center; padding: 0.5rem; font-size: 0.8rem; }
+    .preview-banner a { color: #fff; }
+    .header { background: var(--night); color: #fff; padding: 0.75rem 1.25rem; display: flex; justify-content: space-between; font-size: 0.95rem; }
+    .header nav a { color: #fff; text-decoration: none; margin-left: 1rem; }
+    .header nav a.active { font-weight: 600; }
+    .section-label { max-width: 880px; margin: 1.75rem auto 0.5rem; padding: 0 1.25rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); }
+    .container { max-width: 880px; margin: 0 auto 2.5rem; padding: 0 1.25rem; }
+    .page-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .page-head h1 { color: var(--mandarin); font-size: 1.35rem; font-weight: 500; }
+    .page-head .sub { font-size: 0.8rem; color: var(--grey); }
+    .toolbar { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; }
+    .toolbar input { flex: 1; border: none; font: inherit; font-size: 0.85rem; outline: none; padding: 0.25rem 0.5rem; }
+    .toolbar button { background: var(--mandarin); color: #fff; border: none; padding: 0.35rem 0.85rem; border-radius: 6px; font: inherit; font-size: 0.8rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .list-row { display: grid; grid-template-columns: 32px 1fr auto; gap: 0.65rem; align-items: center; padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.1s; }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:hover { background: var(--row-hover); }
+    .list-row.unread { background: #fffaf7; }
+    .mini-av { width: 32px; height: 32px; border-radius: 50%; background: var(--deep); color: #fff; font-size: 0.65rem; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+    .row-main { min-width: 0; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+    .row-name { font-weight: 600; font-size: 0.85rem; color: var(--night); }
+    .row-preview { font-size: 0.8rem; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 120px; }
+    .row-preview::before { content: '· '; color: var(--grey2); }
+    .row-time { font-size: 0.7rem; color: var(--grey2); white-space: nowrap; }
+    .dot-unread { width: 7px; height: 7px; background: #D10000; border-radius: 50%; justify-self: end; }
+    /* Compact thread */
+    .thread-compact { background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+    .thread-top { padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+    .thread-top a { color: var(--night); text-decoration: none; }
+    .thread-top strong { color: var(--night); }
+    .msgs { padding: 0.65rem 0.85rem; max-height: 320px; overflow-y: auto; }
+    .msg-line { display: flex; gap: 0.5rem; padding: 0.35rem 0; font-size: 0.825rem; line-height: 1.4; }
+    .msg-line .tag { font-weight: 600; color: var(--night); white-space: nowrap; font-size: 0.75rem; min-width: 72px; }
+    .msg-line .tag.you { color: var(--mandarin); }
+    .msg-line .text { flex: 1; }
+    .msg-line .ts { font-size: 0.65rem; color: var(--grey2); white-space: nowrap; align-self: flex-start; padding-top: 2px; }
+    .compose-row { display: flex; gap: 0.35rem; padding: 0.5rem 0.85rem; border-top: 1px solid var(--border); background: #fdfcfa; }
+    .compose-row input { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.65rem; font: inherit; font-size: 0.825rem; }
+    .compose-row button { background: var(--mandarin); color: #fff; border: none; padding: 0.4rem 0.75rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    .compose-row .attach { background: none; border: 1px solid var(--border); color: var(--grey); padding: 0.4rem 0.5rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; }
+    /* Compact board */
+    .board-head { font-size: 1rem; color: var(--night); font-weight: 500; margin-bottom: 0.65rem; }
+    .board-compose { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem; margin-bottom: 0.65rem; }
+    .board-compose textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem; font: inherit; font-size: 0.825rem; min-height: 64px; resize: vertical; margin-bottom: 0.4rem; }
+    .board-compose .actions { display: flex; justify-content: space-between; align-items: center; }
+    .board-compose .actions span { font-size: 0.75rem; color: var(--deep); cursor: pointer; }
+    .board-compose button { background: var(--mandarin); color: #fff; border: none; padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+    .post-row { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.85rem; margin-bottom: 0.4rem; font-size: 0.825rem; }
+    .post-row.reply { margin-left: 1.25rem; border-left: 2px solid var(--mauve); }
+    .post-meta { display: flex; gap: 0.5rem; align-items: baseline; margin-bottom: 0.25rem; flex-wrap: wrap; }
+    .post-meta strong { font-size: 0.8rem; color: var(--night); }
+    .post-meta span { font-size: 0.7rem; color: var(--grey2); }
+    .post-meta a { font-size: 0.65rem; color: var(--grey2); margin-left: auto; text-decoration: none; }
+    .post-row p { line-height: 1.45; color: #444; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Design Preview V6 — <a href="index.html">Back to all versions</a></div>
+  <header class="header"><strong>Chattanooga Live Music</strong><nav><a href="#">Shows</a><a href="#">Venues</a><a href="#" class="active">Messages</a><a href="#">Exit</a></nav></header>
+
+  <p class="section-label">Messages — Compact inbox</p>
+  <div class="container">
+    <div class="page-head"><h1>Messages</h1><span class="sub">you@example.com</span></div>
+    <div class="toolbar"><input placeholder="Start chat with email" value="alex@example.com"><button>New</button></div>
+    <div class="panel" style="margin-top:0.5rem;">
+      <div class="list-row unread">
+        <div class="mini-av">AR</div>
+        <div class="row-main"><span class="row-name">Alex Rivera</span><span class="row-preview">See you at The Signal tonight?</span></div>
+        <span class="row-time">2:14p</span>
+        <div class="dot-unread"></div>
+      </div>
+      <div class="list-row">
+        <div class="mini-av" style="background:var(--mauve);">JK</div>
+        <div class="row-main"><span class="row-name">Jordan Kim</span><span class="row-preview">That poster looks amazing</span></div>
+        <span class="row-time">Yday</span>
+      </div>
+      <div class="list-row">
+        <div class="mini-av" style="background:var(--mandarin);">SO</div>
+        <div class="row-main"><span class="row-name">Sam Ortiz</span><span class="row-preview">No messages yet</span></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label">Messages — Compact thread</p>
+  <div class="container">
+    <div class="thread-compact">
+      <div class="thread-top"><a href="#">←</a> <strong>Alex Rivera</strong></div>
+      <div class="msgs">
+        <div class="msg-line"><span class="tag">Alex</span><span class="text">Hey! Are you going to the show at The Signal on Friday?</span><span class="ts">1:02p</span></div>
+        <div class="msg-line"><span class="tag you">You</span><span class="text">Definitely — I got tickets last week. Want to meet up beforehand?</span><span class="ts">1:18p</span></div>
+        <div class="msg-line"><span class="tag">Alex</span><span class="text">See you at The Signal tonight?</span><span class="ts">2:14p</span></div>
+      </div>
+      <div class="compose-row"><button class="attach">📎</button><input placeholder="Write a message…"><button>Send</button></div>
+    </div>
+  </div>
+
+  <p class="section-label">Event Board — Compact rows</p>
+  <div class="container">
+    <div class="board-head">Discussion: The Black Keys — Fri, Jul 11</div>
+    <div class="board-compose">
+      <textarea placeholder="Share something about this show…"></textarea>
+      <div class="actions"><span>+ Photos</span><button>Post</button></div>
+    </div>
+    <article class="post-row">
+      <div class="post-meta"><strong>Morgan Reed</strong><span>Jul 3 · 4:22p</span><a href="#">Report</a></div>
+      <p>Anyone know what time doors open? Trying to plan dinner nearby.</p>
+    </article>
+    <article class="post-row reply">
+      <div class="post-meta"><strong>Taylor Chen</strong><span>Jul 3 · 5:01p</span></div>
+      <p>Doors at 7, show at 8. Hi-Fi Clyde's is great if you're walking over from parking.</p>
+    </article>
+    <article class="post-row">
+      <div class="post-meta"><strong>Dana Lopez</strong><span>Jul 4 · 9:15a</span><a href="#">Report</a></div>
+      <p>Selling one extra GA ticket at face value — DM me if interested.</p>
+    </article>
+  </div>
+</body>
+</html>

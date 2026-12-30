@@ -102,7 +102,7 @@ async function fetchEvents(cableBaseUrl) {
 
 async function main() {
   const cfg = env();
-  const siteUrl = (cfg.VITE_SITE_URL || 'https://chattanoogalivemusic.com').replace(/\/$/, '');
+  const siteUrl = (cfg.VITE_SITE_URL || 'https://chattanoogalivemusic.org').replace(/\/$/, '');
   const cableUrl = (cfg.VITE_CABLE_BASE_URL || 'http://localhost:5265').replace(/\/$/, '');
   const today = new Date().toISOString().slice(0, 10);
 

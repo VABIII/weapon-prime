@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages & Board — Design Previews</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Roboto, Helvetica, Arial, sans-serif;
+      background: #14365d;
+      color: #FAF9F6;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    h1 { font-size: 2rem; font-weight: 500; margin-bottom: 0.5rem; color: #d85c27; }
+    p { color: #A9A9A9; margin-bottom: 2rem; max-width: 640px; line-height: 1.6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      max-width: 1100px;
+    }
+    a.card {
+      display: block;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    a.card:hover {
+      background: rgba(216,92,39,0.15);
+      border-color: #d85c27;
+      transform: translateY(-2px);
+    }
+    a.card strong { display: block; font-size: 1.1rem; margin-bottom: 0.35rem; color: #FAF9F6; }
+    a.card span { font-size: 0.875rem; color: #A9A9A9; line-height: 1.5; }
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #d85c27;
+      margin-top: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Messages & Board Design Previews</h1>
+  <p>Seven standalone concepts for modernizing the DM inbox, conversation thread, and venue/event discussion board. Each page uses the CLM palette (nightMoon, mandarin, offWhite) and includes all three views. Open any card to compare.</p>
+  <div class="grid">
+    <a class="card" href="v1-classic-refined.html"><strong>1 — Classic Refined</strong><span>Polished cards, avatar initials, subtle dividers. Closest to current MUI patterns.</span><span class="tag">Safe evolution</span></a>
+    <a class="card" href="v2-split-panel.html"><strong>2 — Split Panel</strong><span>Sidebar inbox + live thread pane. Modern chat-app layout without leaving the site feel.</span><span class="tag">Messaging-first · <a href="../v2-site/index.html" style="color:inherit;">Full site preview →</a></span></a>
+    <a class="card" href="v3-timeline-thread.html"><strong>3 — Timeline Thread</strong><span>Vertical timeline for board replies; bubble chat for DMs. Clear conversation flow.</span><span class="tag">Thread clarity</span></a>
+    <a class="card" href="v4-minimal-editorial.html"><strong>4 — Minimal Editorial</strong><span>Generous whitespace, understated typography. Board reads like a clean comment section.</span><span class="tag">Less is more</span></a>
+    <a class="card" href="v5-accent-stripe.html"><strong>5 — Accent Stripe</strong><span>Mandarin left-border cards, sticky composer bar. Energetic but structured.</span><span class="tag">Brand-forward</span></a>
+    <a class="card" href="v6-compact-list.html"><strong>6 — Compact List</strong><span>Denser rows, inline metadata. More conversations visible without clutter.</span><span class="tag">Efficiency</span></a>
+    <a class="card" href="v7-warm-lounge.html"><strong>7 — Warm Lounge</strong><span>Soft gradients, pill shapes, mauve accents. Cozy venue-lounge atmosphere.</span><span class="tag">Atmospheric</span></a>
+  </div>
+</body>
+</html>

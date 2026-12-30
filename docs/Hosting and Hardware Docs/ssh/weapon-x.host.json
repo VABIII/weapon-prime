@@ -1,0 +1,25 @@
+{
+  "HostAlias": "weapon-x",
+  "Hostname": "weapon-x",
+  "Description": "Dell PowerEdge T440 — CLM production host",
+  "ServiceTag": "1D1KXP3",
+  "SshUser": "vabiii",
+  "SshPort": 22,
+  "LanIp": "192.168.40.186",
+  "LanIpAssigned": "2026-08-29",
+  "LanIpSource": "DHCP (home router, direct eno1 — no Cisco switch)",
+  "Nic": "eno1",
+  "NicAltNames": ["enp4s0f0", "enxf4ee081b2e08"],
+  "MacAddress": "f4:ee:08:1b:2e:08",
+  "NetplanFile": "/etc/netplan/00-installer-config.yaml",
+  "NetplanChange": "Added dhcp4: true under eno1 (2026-08-29)",
+  "HostKeyFingerprint": "SHA256:pLWU0JGCj1zcyuZovold1CbkRBAdjeJ4leaM6i+j7cVk",
+  "HostKeyType": "ED25519",
+  "Os": "Ubuntu Server 26.04 LTS",
+  "Topology": "Internet → home router LAN → T440 eno1",
+  "Notes": [
+    "Do not store passwords in this file.",
+    "Reserve MAC f4:ee:08:1b:2e:08 in router DHCP for a stable IP.",
+    "If SSH fails after reboot, run ip a show eno1 on the console and update LanIp here."
+  ]
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages — V2 Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="v2-shared.css">
+</head>
+<body>
+  <div class="preview-banner">V2 Preview — Messages · <a href="index.html">All pages</a></div>
+  <header class="header">
+    <strong>Chattanooga Live Music</strong>
+    <nav>
+      <a href="home.html">Shows</a>
+      <a href="venues.html">Venues</a>
+      <a href="messages.html" class="active">Messages</a>
+      <a href="login.html">Exit</a>
+    </nav>
+  </header>
+  <div class="page-wrap" style="padding-top:1.5rem;padding-bottom:2rem;">
+    <div class="split">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <h2>Messages</h2>
+          <div class="new-row"><input placeholder="Email to message" value="alex@example.com"><button class="btn-icon">+</button></div>
+        </div>
+        <div class="conv-list">
+          <div class="conv active">
+            <div class="avatar">AR</div>
+            <div class="conv-info"><div class="conv-name">Alex Rivera</div><div class="conv-preview">See you at The Signal tonight?</div></div>
+            <div class="unread-dot"></div>
+          </div>
+          <div class="conv">
+            <div class="avatar" style="background:var(--mauve);">JK</div>
+            <div class="conv-info"><div class="conv-name">Jordan Kim</div><div class="conv-preview">That poster looks amazing</div></div>
+          </div>
+          <div class="conv">
+            <div class="avatar" style="background:var(--mandarin);">SO</div>
+            <div class="conv-info"><div class="conv-name">Sam Ortiz</div><div class="conv-preview">Start a conversation…</div></div>
+          </div>
+        </div>
+      </aside>
+      <main class="main-pane">
+        <div class="thread-head">Alex Rivera</div>
+        <div class="messages">
+          <div class="bubble them">Hey! Are you going to the show at The Signal on Friday?<time>1:02 PM</time></div>
+          <div class="bubble me">Definitely — I got tickets last week. Want to meet up beforehand?<time>1:18 PM</time></div>
+          <div class="bubble them">See you at The Signal tonight?<time>2:14 PM</time></div>
+        </div>
+        <div class="compose-bar">
+          <input placeholder="Write a message…">
+          <button class="send-btn">Send</button>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

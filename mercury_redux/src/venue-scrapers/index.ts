@@ -32,7 +32,7 @@ export const VENUE_CONFIGS = {
   signal: {
     venueName: 'signal',
     baseUrl: 'https://www.thesignaltn.com',
-    eventSelector: '.eventlist-button',
+    eventSelector: 'a[href*="/events/detail/"]',
     maxScrollAttempts: 1,
     scrollDelay: 1000,
     scrapingStrategy: 'link-collection' as const

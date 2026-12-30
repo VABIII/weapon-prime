@@ -24,15 +24,15 @@ export class SignalScraper extends BaseVenueScraper {
     console.log(`🔗 Starting ${this.config.venueName} venue scraping with link collection...`);
     
     // Navigate to the correct page based on venue
-    let targetUrl = this.config.baseUrl;
-    if (this.config.venueName === 'signal') {
-      targetUrl = `${this.config.baseUrl}/tickets`;
-    }
-    
-    await this.page.goto(targetUrl);
-    
-    // Wait for initial content to load
-    await this.page.waitForSelector(this.config.eventSelector, { timeout: 10000 });
+    const targetUrl =
+      this.config.venueName === 'signal'
+        ? `${this.config.baseUrl}/events`
+        : this.config.baseUrl;
+
+    await this.page.goto(targetUrl, { waitUntil: 'networkidle', timeout: 60000 });
+
+    // Marathon event list uses /events/detail/ links (legacy `.eventlist-button` is gone).
+    await this.page.waitForSelector(this.config.eventSelector, { timeout: 30000 });
     
     // Step 1: Collect all event links
     const eventLinks = await this.collectEventLinks();
@@ -102,19 +102,20 @@ export class SignalScraper extends BaseVenueScraper {
     const links = await this.page.locator(this.config.eventSelector).all();
     const eventLinks: string[] = [];
     
+    const seen = new Set<string>();
     for (const link of links) {
       try {
         const href = await link.getAttribute('href');
-        if (href) {
-          // Make sure the link is absolute
-          let fullLink = href.startsWith('http') ? href : `${this.config.baseUrl}${href}`;
-          eventLinks.push(fullLink);
-        }
+        if (!href || href.includes('axs.com')) continue;
+        const fullLink = href.startsWith('http') ? href : `${this.config.baseUrl}${href}`;
+        if (seen.has(fullLink)) continue;
+        seen.add(fullLink);
+        eventLinks.push(fullLink);
       } catch (error) {
         console.log('⚠️ Error getting link attribute:', error);
       }
     }
-    
+
     return eventLinks;
   }
 
@@ -153,12 +154,41 @@ export class SignalScraper extends BaseVenueScraper {
   /**
    * Extract Signal-specific event data using a specific page instance
    */
+  /** Marathon / AXS event detail pages (2025+) label fields in plain text, not `.event-date`. */
+  private async extractMarathonDateTime(page: Page): Promise<{ date: string; time: string }> {
+    return page.evaluate(() => {
+      const body = document.body?.innerText ?? '';
+      const dateFromLabel = body.match(/Date\s*\n\s*([^\n]+)/i)?.[1]?.trim() ?? '';
+      const timeFromLabel = body.match(/Event Starts\s*\n\s*([^\n]+)/i)?.[1]?.trim() ?? '';
+      const showing = body.match(
+        /([A-Za-z]+day,\s+[A-Za-z]+\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s*[AP]M)/i
+      )?.[1];
+      let date = dateFromLabel;
+      let time = timeFromLabel;
+      if (showing) {
+        const parts = showing.match(
+          /^[A-Za-z]+day,\s+([A-Za-z]+\s+\d{1,2},\s+\d{4})\s+(\d{1,2}:\d{2}\s*[AP]M)$/i
+        );
+        if (parts) {
+          if (!date) date = parts[1];
+          if (!time) time = parts[2];
+        }
+      }
+      return { date, time };
+    });
+  }
+
   private async extractSignalEventData(page: Page, eventLink: string, index: number): Promise<VenueEvent> {
     try {
-      const title = await page.title();
-      const rawDate = await this.extractTextWithPage(page, ['.event-date']);
+      const title = (await page.title()).replace(/\s*\|\s*The Signal\s*$/i, '').trim();
+      let rawDate = await this.extractTextWithPage(page, ['.event-date']);
+      let time = await this.extractTextWithPage(page, ['.event-time-localized-start']);
+      if (!rawDate.trim()) {
+        const marathon = await this.extractMarathonDateTime(page);
+        rawDate = marathon.date;
+        if (!time.trim()) time = marathon.time;
+      }
       const date = DateNormalizer.normalizeDate(rawDate);
-      const time = await this.extractTextWithPage(page, ['.event-time-localized-start']);
       
       // Try multiple image selectors since the XPath was invalid
       let imageSrc = '';

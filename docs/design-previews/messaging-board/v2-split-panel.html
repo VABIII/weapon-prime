@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V2 — Split Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --night: #14365d; --mandarin: #d85c27; --mauve: #A96762; --deep: #2F5C8F; --off: #FAF9F6; --grey: #6C757D; --grey2: #A9A9A9; --border: #e0ddd6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Roboto, sans-serif; background: var(--off); color: #333; }
+    .preview-banner { background: var(--mandarin); color: #fff; text-align: center; padding: 0.5rem; font-size: 0.8rem; }
+    .preview-banner a { color: #fff; }
+    .header { background: var(--night); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; }
+    .header nav a { color: #fff; text-decoration: none; margin-left: 1.25rem; font-size: 0.95rem; }
+    .header nav a.active { font-weight: 600; }
+    .section-label { max-width: 1100px; margin: 2rem auto 0.75rem; padding: 0 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); }
+    .split { max-width: 1100px; margin: 0 auto 3rem; padding: 0 1.5rem; display: grid; grid-template-columns: 320px 1fr; gap: 0; min-height: 520px; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(20,54,93,0.1); border: 1px solid var(--border); }
+    @media (max-width: 768px) { .split { grid-template-columns: 1fr; min-height: auto; } }
+    .sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; background: #fdfcfa; }
+    .sidebar-head { padding: 1.25rem; border-bottom: 1px solid var(--border); }
+    .sidebar-head h2 { color: var(--mandarin); font-size: 1.25rem; font-weight: 500; margin-bottom: 0.75rem; }
+    .new-row { display: flex; gap: 0.5rem; }
+    .new-row input { flex: 1; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.8rem; }
+    .btn-icon { background: var(--mandarin); color: #fff; border: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 1.2rem; }
+    .conv-list { flex: 1; overflow-y: auto; }
+    .conv { display: flex; gap: 0.75rem; padding: 0.85rem 1.25rem; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    .conv:hover { background: #f5f3ef; }
+    .conv.active { background: #fff; border-left: 3px solid var(--mandarin); }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--deep); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; }
+    .conv-info { flex: 1; min-width: 0; }
+    .conv-name { font-weight: 600; font-size: 0.9rem; color: var(--night); }
+    .conv-preview { font-size: 0.8rem; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread-dot { width: 8px; height: 8px; background: #D10000; border-radius: 50%; margin-top: 6px; }
+    .main-pane { display: flex; flex-direction: column; }
+    .thread-head { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--night); }
+    .messages { flex: 1; padding: 1.25rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; background: #faf9f6; }
+    .bubble { max-width: 70%; padding: 0.7rem 1rem; border-radius: 16px; font-size: 0.875rem; line-height: 1.45; }
+    .bubble.them { background: #fff; border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .bubble.me { background: var(--night); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .bubble time { display: block; font-size: 0.65rem; opacity: 0.7; margin-top: 4px; }
+    .compose-bar { padding: 1rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; background: #fff; }
+    .compose-bar input { flex: 1; padding: 0.65rem 1rem; border: 1px solid var(--border); border-radius: 24px; font: inherit; }
+    .send-btn { background: var(--mandarin); color: #fff; border: none; padding: 0 1.25rem; border-radius: 24px; font-weight: 500; cursor: pointer; }
+    /* Board section — composer on top */
+    .board-wrap { max-width: 1100px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+    .board-wrap h2 { color: var(--night); font-size: 1.2rem; margin-bottom: 1rem; font-weight: 500; }
+    .compose-top { background: #fff; border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border); box-shadow: 0 2px 12px rgba(20,54,93,0.08); margin-bottom: 1.25rem; }
+    .compose-top textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font: inherit; min-height: 100px; margin-bottom: 0.75rem; resize: vertical; }
+    .compose-actions { display: flex; justify-content: space-between; align-items: center; }
+    .compose-actions .attach { font-size: 0.85rem; color: var(--deep); cursor: pointer; }
+    .posts { display: flex; flex-direction: column; gap: 0.85rem; }
+    .post { background: #fff; border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border); }
+    .post-header { display: flex; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .post-header .name { font-weight: 600; color: var(--night); font-size: 0.9rem; }
+    .post-header .meta { font-size: 0.75rem; color: var(--grey2); }
+    .post p { font-size: 0.9rem; line-height: 1.5; color: #444; }
+    .post.reply { margin-left: 1.5rem; background: #fdfcfa; }
+    .btn { background: var(--mandarin); color: #fff; border: none; padding: 0.55rem 1rem; border-radius: 8px; font: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Design Preview V2 — <a href="index.html">Back to all versions</a></div>
+  <header class="header"><strong>Chattanooga Live Music</strong><nav><a href="#">Shows</a><a href="#">Venues</a><a href="#" class="active">Messages</a><a href="#">Exit</a></nav></header>
+
+  <p class="section-label">Messages — Split panel (inbox + thread together)</p>
+  <div class="split">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>Messages</h2>
+        <div class="new-row"><input placeholder="Email to message"><button class="btn-icon">+</button></div>
+      </div>
+      <div class="conv-list">
+        <div class="conv active">
+          <div class="avatar">AR</div>
+          <div class="conv-info"><div class="conv-name">Alex Rivera</div><div class="conv-preview">See you at The Signal tonight?</div></div>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="conv">
+          <div class="avatar" style="background:var(--mauve);">JK</div>
+          <div class="conv-info"><div class="conv-name">Jordan Kim</div><div class="conv-preview">That poster looks amazing</div></div>
+        </div>
+        <div class="conv">
+          <div class="avatar" style="background:var(--mandarin);">SO</div>
+          <div class="conv-info"><div class="conv-name">Sam Ortiz</div><div class="conv-preview">Start a conversation…</div></div>
+        </div>
+      </div>
+    </aside>
+    <main class="main-pane">
+      <div class="thread-head">Alex Rivera</div>
+      <div class="messages">
+        <div class="bubble them">Hey! Are you going to the show at The Signal on Friday?<time>1:02 PM</time></div>
+        <div class="bubble me">Definitely — I got tickets last week. Want to meet up beforehand?<time>1:18 PM</time></div>
+        <div class="bubble them">See you at The Signal tonight?<time>2:14 PM</time></div>
+      </div>
+      <div class="compose-bar">
+        <input placeholder="Write a message…">
+        <button class="send-btn">Send</button>
+      </div>
+    </main>
+  </div>
+
+  <p class="section-label">Event Board — Composer above threads</p>
+  <div class="board-wrap">
+    <h2>Discussion: The Black Keys — Fri, Jul 11</h2>
+    <div class="compose-top">
+      <textarea placeholder="Share something about this show…"></textarea>
+      <div class="compose-actions">
+        <span class="attach">+ Add photos</span>
+        <button class="btn">Post</button>
+      </div>
+    </div>
+    <div class="posts">
+      <article class="post">
+        <div class="post-header"><div class="avatar" style="width:32px;height:32px;font-size:0.75rem;">MR</div><div><div class="name">Morgan Reed</div><div class="meta">Jul 3 · 4:22 PM</div></div></div>
+        <p>Anyone know what time doors open? Trying to plan dinner nearby.</p>
+      </article>
+      <article class="post reply">
+        <div class="post-header"><div class="avatar" style="width:32px;height:32px;font-size:0.75rem;background:var(--mauve);">TC</div><div><div class="name">Taylor Chen</div><div class="meta">Jul 3 · 5:01 PM</div></div></div>
+        <p>Doors at 7, show at 8. Hi-Fi Clyde's is great if you're walking over from parking.</p>
+      </article>
+      <article class="post">
+        <div class="post-header"><div class="avatar" style="width:32px;height:32px;font-size:0.75rem;background:var(--mandarin);">DL</div><div><div class="name">Dana Lopez</div><div class="meta">Jul 4 · 9:15 AM</div></div></div>
+        <p>Selling one extra GA ticket at face value — DM me if interested.</p>
+      </article>
+    </div>
+  </div>
+</body>
+</html>

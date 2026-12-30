@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — V2 Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="v2-shared.css">
+  <style>
+    .home-hero {
+      width: 100%;
+      min-height: 200px;
+      background: linear-gradient(135deg, var(--night) 0%, var(--deep) 50%, var(--mauve) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255,255,255,0.7);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+    }
+    .today-title { text-align: center; color: var(--night); font-size: 1.5rem; font-weight: 500; padding: 2rem 1rem 1rem; }
+    .shows-stack { max-width: 960px; margin: 0 auto; padding: 0 1rem 2rem; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">V2 Preview — Home (shows today) · <a href="index.html">All pages</a></div>
+  <header class="header">
+    <strong>Chattanooga Live Music</strong>
+    <nav>
+      <a href="home.html" class="active">Shows</a>
+      <a href="venues.html">Venues</a>
+      <a href="messages.html">Messages</a>
+      <a href="login.html">Backstage</a>
+    </nav>
+  </header>
+  <div class="home-hero">CLM LOGO / HERO IMAGE</div>
+  <h2 class="today-title">Live Music Tonight in Chattanooga</h2>
+  <div class="shows-stack">
+    <div class="card show-card">
+      <div class="poster">Poster</div>
+      <div class="info">
+        <a class="artist" href="event-detail.html">The Black Keys</a>
+        <div class="detail">8:00 PM</div>
+        <div class="detail">Fri, Jul 11, 2026</div>
+        <a class="tickets" href="#">Get Tickets</a>
+      </div>
+    </div>
+    <div class="card show-card">
+      <div class="poster" style="background:linear-gradient(135deg,var(--mauve),var(--mandarin));">Poster</div>
+      <div class="info">
+        <a class="artist" href="event-detail.html">Alison Krauss &amp; Union Station</a>
+        <div class="detail">7:30 PM</div>
+        <div class="detail">Fri, Jul 11, 2026</div>
+        <a class="tickets" href="#">Get Tickets</a>
+      </div>
+    </div>
+    <div class="card show-card">
+      <div class="poster" style="background:linear-gradient(135deg,var(--deep),var(--night));">Poster</div>
+      <div class="info">
+        <a class="artist" href="event-detail.html">Local H</a>
+        <div class="detail">9:00 PM</div>
+        <div class="detail">Fri, Jul 11, 2026</div>
+        <a class="tickets" href="#">Get Tickets</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V1 — Classic Refined</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #14365d;
+      --mandarin: #d85c27;
+      --mauve: #A96762;
+      --deep: #2F5C8F;
+      --off: #FAF9F6;
+      --grey: #6C757D;
+      --grey2: #A9A9A9;
+      --border: #e8e6e1;
+      --shadow: 0 2px 12px rgba(20,54,93,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Roboto, sans-serif; background: var(--off); color: #333; }
+    .header { background: var(--night); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+    .header nav a { color: #fff; text-decoration: none; margin-left: 1.25rem; font-size: 0.95rem; opacity: 0.9; }
+    .header nav a.active { font-weight: 600; opacity: 1; }
+    .preview-banner { background: var(--mandarin); color: #fff; text-align: center; padding: 0.5rem; font-size: 0.8rem; }
+    .preview-banner a { color: #fff; }
+    .section-label { max-width: 900px; margin: 2rem auto 0.75rem; padding: 0 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); }
+    .container { max-width: 900px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+    h1.page-title { color: var(--mandarin); font-size: 1.75rem; font-weight: 500; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--grey); font-size: 0.875rem; margin-bottom: 1.5rem; }
+    .card { background: #fff; border-radius: 12px; box-shadow: var(--shadow); border: 1px solid var(--border); padding: 1.25rem; margin-bottom: 1rem; }
+    .card:hover { box-shadow: 0 4px 20px rgba(20,54,93,0.12); }
+    .row { display: flex; gap: 1rem; align-items: center; }
+    .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--deep); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.9rem; flex-shrink: 0; }
+    .avatar.sm { width: 36px; height: 36px; font-size: 0.8rem; }
+    .flex-1 { flex: 1; min-width: 0; }
+    .name { font-weight: 600; font-size: 0.95rem; color: var(--night); }
+    .meta { font-size: 0.75rem; color: var(--grey2); margin-top: 2px; }
+    .preview-text { font-size: 0.875rem; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+    .badge { background: #D10000; color: #fff; font-size: 0.65rem; font-weight: 600; padding: 2px 7px; border-radius: 10px; margin-left: 6px; }
+    .composer { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+    .composer input { flex: 1; min-width: 200px; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+    .btn { background: var(--mandarin); color: #fff; border: none; padding: 0.6rem 1.25rem; border-radius: 8px; font: inherit; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .btn-outline { background: transparent; color: var(--deep); border: 1px solid var(--deep); }
+    .btn-sm { padding: 0.45rem 1rem; font-size: 0.85rem; }
+    textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font: inherit; resize: vertical; min-height: 80px; margin-bottom: 0.75rem; }
+    .thread-msg { max-width: 75%; padding: 0.85rem 1rem; border-radius: 12px; margin-bottom: 0.75rem; background: #f4f3f0; }
+    .thread-msg .meta { margin-bottom: 0.35rem; }
+    .thread-msg p { font-size: 0.9rem; line-height: 1.5; }
+    .divider { height: 1px; background: var(--border); margin: 0.5rem 0; }
+    .post-body { font-size: 0.9rem; line-height: 1.55; margin-top: 0.5rem; color: #444; }
+    .reply { margin-left: 2.5rem; border-left: 3px solid var(--border); padding-left: 1rem; }
+    .report { font-size: 0.75rem; color: var(--grey2); text-decoration: none; }
+    .back { color: var(--night); text-decoration: none; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 1rem; }
+    .board-title { color: var(--night); font-size: 1.25rem; font-weight: 500; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Design Preview V1 — <a href="index.html">Back to all versions</a></div>
+  <header class="header">
+    <strong>Chattanooga Live Music</strong>
+    <nav><a href="#">Shows</a><a href="#">Venues</a><a href="#" class="active">Messages</a><a href="#">Exit</a></nav>
+  </header>
+
+  <p class="section-label">Messages — Inbox</p>
+  <div class="container">
+    <h1 class="page-title">Messages</h1>
+    <p class="subtitle">Signed in as you@example.com</p>
+    <div class="card composer" style="margin-bottom: 1.5rem;">
+      <input type="email" placeholder="Start chat with email" value="alex@example.com">
+      <button class="btn">New message</button>
+    </div>
+    <div class="card row" style="cursor:pointer;">
+      <div class="avatar">AR</div>
+      <div class="flex-1">
+        <div class="name">Alex Rivera <span class="badge">2</span></div>
+        <div class="preview-text">See you at The Signal tonight?</div>
+      </div>
+      <div class="meta">2:14 PM</div>
+    </div>
+    <div class="card row" style="cursor:pointer;">
+      <div class="avatar" style="background:var(--mauve);">JK</div>
+      <div class="flex-1">
+        <div class="name">Jordan Kim</div>
+        <div class="preview-text">That poster looks amazing</div>
+      </div>
+      <div class="meta">Yesterday</div>
+    </div>
+    <div class="card row" style="cursor:pointer;">
+      <div class="avatar" style="background:var(--mandarin);">SO</div>
+      <div class="flex-1">
+        <div class="name">Sam Ortiz</div>
+        <div class="preview-text">No messages yet</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label">Messages — Thread</p>
+  <div class="container">
+    <a class="back" href="#">← Back to inbox</a>
+    <h1 class="page-title" style="font-size:1.35rem;">Alex Rivera</h1>
+    <div style="padding: 1rem 0;">
+      <div class="thread-msg">
+        <div class="meta">Alex Rivera · Today 1:02 PM</div>
+        <p>Hey! Are you going to the show at The Signal on Friday?</p>
+      </div>
+      <div class="thread-msg" style="background:#e8eef5; margin-left:auto;">
+        <div class="meta">You · Today 1:18 PM</div>
+        <p>Definitely — I got tickets last week. Want to meet up beforehand?</p>
+      </div>
+      <div class="thread-msg">
+        <div class="meta">Alex Rivera · Today 2:14 PM</div>
+        <p>See you at The Signal tonight?</p>
+      </div>
+    </div>
+    <div class="card">
+      <textarea placeholder="Write a message…"></textarea>
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn btn-outline btn-sm">Attach photo</button>
+        <button class="btn btn-sm">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label">Event Board — Discussion</p>
+  <div class="container">
+    <h2 class="board-title">Discussion: The Black Keys — Fri, Jul 11</h2>
+    <div class="card">
+      <textarea placeholder="Share something about this show or venue…" style="min-height:100px;"></textarea>
+      <div class="row" style="justify-content:space-between;">
+        <button class="btn btn-outline btn-sm">Add photos</button>
+        <button class="btn btn-sm">Post</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div class="row"><div class="avatar sm">MR</div><div><div class="name">Morgan Reed</div><div class="meta">Jul 3, 4:22 PM</div></div></div>
+        <a class="report" href="#">Report</a>
+      </div>
+      <p class="post-body">Anyone know what time doors open? Trying to plan dinner nearby.</p>
+    </div>
+    <div class="card reply">
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div class="row"><div class="avatar sm" style="background:var(--mauve);">TC</div><div><div class="name">Taylor Chen</div><div class="meta">Jul 3, 5:01 PM</div></div></div>
+        <a class="report" href="#">Report</a>
+      </div>
+      <p class="post-body">Doors at 7, show at 8. Hi-Fi Clyde's is great if you're walking over from parking.</p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between; align-items:flex-start;">
+        <div class="row"><div class="avatar sm" style="background:var(--mandarin);">DL</div><div><div class="name">Dana Lopez</div><div class="meta">Jul 4, 9:15 AM</div></div></div>
+        <a class="report" href="#">Report</a>
+      </div>
+      <p class="post-body">Selling one extra GA ticket at face value — DM me if interested.</p>
+    </div>
+  </div>
+</body>
+</html>

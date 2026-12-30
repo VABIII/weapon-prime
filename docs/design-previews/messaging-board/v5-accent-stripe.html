@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V5 — Accent Stripe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --night: #14365d; --mandarin: #d85c27; --mauve: #A96762; --deep: #2F5C8F; --off: #FAF9F6; --grey: #6C757D; --grey2: #A9A9A9; --border: #e5e2dc; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Roboto, sans-serif; background: var(--off); color: #333; }
+    .preview-banner { background: var(--mandarin); color: #fff; text-align: center; padding: 0.5rem; font-size: 0.8rem; }
+    .preview-banner a { color: #fff; }
+    .header { background: var(--night); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; }
+    .header nav a { color: #fff; text-decoration: none; margin-left: 1.25rem; }
+    .header nav a.active { font-weight: 600; }
+    .section-label { max-width: 900px; margin: 2rem auto 0.75rem; padding: 0 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); }
+    .container { max-width: 900px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+    h1 { color: var(--mandarin); font-size: 1.75rem; font-weight: 500; margin-bottom: 1.5rem; }
+    /* Stripe cards */
+    .stripe-card { background: #fff; border-radius: 0 10px 10px 0; border: 1px solid var(--border); border-left: 4px solid var(--mandarin); padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; gap: 1rem; align-items: center; cursor: pointer; transition: box-shadow 0.15s, border-left-width 0.15s; }
+    .stripe-card:hover { box-shadow: 0 4px 16px rgba(216,92,39,0.12); border-left-width: 6px; }
+    .stripe-card.unread { border-left-color: #D10000; background: #fffdfb; }
+    .stripe-card .info { flex: 1; min-width: 0; }
+    .stripe-card .name { font-weight: 600; color: var(--night); font-size: 0.95rem; }
+    .stripe-card .preview { font-size: 0.85rem; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .stripe-card .time { font-size: 0.75rem; color: var(--grey2); }
+    .avatar { width: 42px; height: 42px; border-radius: 8px; background: var(--deep); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.85rem; flex-shrink: 0; }
+    .new-bar { background: #fff; border-left: 4px solid var(--night); border-radius: 0 10px 10px 0; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; gap: 0.75rem; border: 1px solid var(--border); border-left: 4px solid var(--night); }
+    .new-bar input { flex: 1; border: 1px solid var(--border); border-radius: 6px; padding: 0.55rem 0.85rem; font: inherit; }
+    .btn { background: var(--mandarin); color: #fff; border: none; padding: 0.55rem 1.15rem; border-radius: 6px; font: inherit; font-weight: 500; cursor: pointer; }
+    /* Thread with sticky compose */
+    .thread-panel { background: #fff; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 5rem; position: relative; }
+    .thread-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--night); border-left: 4px solid var(--mandarin); }
+    .thread-body { padding: 1.25rem; min-height: 280px; background: linear-gradient(180deg, #fdfcfa 0%, #fff 100%); }
+    .msg-block { margin-bottom: 1rem; padding-left: 1rem; border-left: 3px solid var(--border); }
+    .msg-block.you { border-left-color: var(--night); }
+    .msg-block .who { font-size: 0.75rem; font-weight: 600; color: var(--night); text-transform: uppercase; letter-spacing: 0.04em; }
+    .msg-block .when { font-size: 0.7rem; color: var(--grey2); margin-left: 0.5rem; font-weight: 400; text-transform: none; }
+    .msg-block p { font-size: 0.9rem; line-height: 1.5; margin-top: 0.35rem; }
+    .sticky-compose { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 0.85rem 1.25rem; display: flex; gap: 0.5rem; box-shadow: 0 -4px 12px rgba(0,0,0,0.04); }
+    .sticky-compose input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 1rem; font: inherit; }
+    /* Board stripes */
+    .board-title { color: var(--night); font-size: 1.2rem; font-weight: 500; margin-bottom: 1rem; padding-left: 1rem; border-left: 4px solid var(--mandarin); }
+    .post-stripe { background: #fff; border-radius: 0 10px 10px 0; border: 1px solid var(--border); border-left: 4px solid var(--deep); padding: 1.15rem 1.25rem; margin-bottom: 0.75rem; }
+    .post-stripe.reply { margin-left: 2rem; border-left-color: var(--mauve); }
+    .post-stripe .head { display: flex; justify-content: space-between; margin-bottom: 0.4rem; }
+    .post-stripe .author { font-weight: 600; color: var(--night); font-size: 0.9rem; }
+    .post-stripe .date { font-size: 0.75rem; color: var(--grey2); }
+    .post-stripe p { font-size: 0.875rem; line-height: 1.5; color: #444; }
+    .post-stripe a.report { font-size: 0.7rem; color: var(--grey2); text-decoration: none; }
+    .compose-stripe { background: #fff; border-left: 4px solid var(--mandarin); border-radius: 0 10px 10px 0; padding: 1.25rem; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+    .compose-stripe textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem; font: inherit; min-height: 90px; margin-bottom: 0.75rem; }
+    .compose-actions { display: flex; justify-content: space-between; align-items: center; }
+    .compose-actions .attach { font-size: 0.85rem; color: var(--deep); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Design Preview V5 — <a href="index.html">Back to all versions</a></div>
+  <header class="header"><strong>Chattanooga Live Music</strong><nav><a href="#">Shows</a><a href="#">Venues</a><a href="#" class="active">Messages</a><a href="#">Exit</a></nav></header>
+
+  <p class="section-label">Messages — Inbox</p>
+  <div class="container">
+    <h1>Messages</h1>
+    <div class="new-bar"><input placeholder="Start chat with email" value="alex@example.com"><button class="btn">New message</button></div>
+    <div class="stripe-card unread">
+      <div class="avatar">AR</div>
+      <div class="info"><div class="name">Alex Rivera</div><div class="preview">See you at The Signal tonight?</div></div>
+      <div class="time">2:14 PM</div>
+    </div>
+    <div class="stripe-card">
+      <div class="avatar" style="background:var(--mauve);">JK</div>
+      <div class="info"><div class="name">Jordan Kim</div><div class="preview">That poster looks amazing</div></div>
+      <div class="time">Yesterday</div>
+    </div>
+    <div class="stripe-card">
+      <div class="avatar" style="background:var(--mandarin);">SO</div>
+      <div class="info"><div class="name">Sam Ortiz</div><div class="preview">No messages yet</div></div>
+    </div>
+  </div>
+
+  <p class="section-label">Messages — Thread with sticky composer</p>
+  <div class="container">
+    <div class="thread-panel">
+      <div class="thread-header">Alex Rivera</div>
+      <div class="thread-body">
+        <div class="msg-block"><span class="who">Alex Rivera</span><span class="when">1:02 PM</span><p>Hey! Are you going to the show at The Signal on Friday?</p></div>
+        <div class="msg-block you"><span class="who">You</span><span class="when">1:18 PM</span><p>Definitely — I got tickets last week. Want to meet up beforehand?</p></div>
+        <div class="msg-block"><span class="who">Alex Rivera</span><span class="when">2:14 PM</span><p>See you at The Signal tonight?</p></div>
+      </div>
+      <div class="sticky-compose"><input placeholder="Write a message…"><button class="btn">Send</button></div>
+    </div>
+  </div>
+
+  <p class="section-label">Event Board</p>
+  <div class="container">
+    <h2 class="board-title">Discussion: The Black Keys — Fri, Jul 11</h2>
+    <div class="compose-stripe">
+      <textarea placeholder="Share something about this show or venue…"></textarea>
+      <div class="compose-actions"><span class="attach">+ Add photos</span><button class="btn">Post</button></div>
+    </div>
+    <article class="post-stripe">
+      <div class="head"><span class="author">Morgan Reed</span><span class="date">Jul 3, 4:22 PM</span></div>
+      <p>Anyone know what time doors open? Trying to plan dinner nearby.</p>
+    </article>
+    <article class="post-stripe reply">
+      <div class="head"><span class="author">Taylor Chen</span><span class="date">Jul 3, 5:01 PM</span></div>
+      <p>Doors at 7, show at 8. Hi-Fi Clyde's is great if you're walking over from parking.</p>
+    </article>
+    <article class="post-stripe">
+      <div class="head"><span class="author">Dana Lopez</span><a class="report" href="#">Report</a></div>
+      <p>Selling one extra GA ticket at face value — DM me if interested.</p>
+    </article>
+  </div>
+</body>
+</html>

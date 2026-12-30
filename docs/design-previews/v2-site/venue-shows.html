@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Signal — Shows — V2 Preview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="v2-shared.css">
+  <style>
+    .venue-hero { width: 100%; max-height: 280px; min-height: 180px; background: linear-gradient(180deg, #1a1a2e, var(--night)); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.5); font-size: 0.8rem; border-radius: 12px; margin-bottom: 0; }
+    .venue-info { padding: 1.25rem; }
+    .venue-info a.main-link { color: var(--grey); font-weight: 600; font-size: 1.1rem; text-decoration: none; display: block; margin-bottom: 0.75rem; }
+    .venue-info .addr { color: var(--grey2); font-size: 0.95rem; line-height: 1.5; }
+    .venue-info .phone { color: var(--grey2); font-size: 0.95rem; margin-bottom: 0.35rem; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">V2 Preview — Venue Shows · <a href="index.html">All pages</a></div>
+  <header class="header">
+    <strong>Chattanooga Live Music</strong>
+    <nav>
+      <a href="home.html">Shows</a>
+      <a href="venues.html" class="active">Venues</a>
+      <a href="messages.html">Messages</a>
+      <a href="login.html">Backstage</a>
+    </nav>
+  </header>
+  <div class="venue-head">
+    <h1>The Signal</h1>
+    <nav class="sub-nav">
+      <a href="venue-shows.html" class="active">Shows</a>
+      <a href="venue-community.html">Community</a>
+    </nav>
+  </div>
+  <div class="page-wrap">
+    <div class="panel" style="max-width:960px;margin:0 auto 1.5rem;">
+      <div class="venue-hero">Venue hero image</div>
+      <div class="venue-info">
+        <a class="main-link" href="#">Visit The Signal</a>
+        <div class="phone">(423) 498-4700</div>
+        <a href="#" style="text-decoration:none;"><div class="addr">21 Choo Choo Ave</div><div class="addr">Chattanooga, TN 37402</div></a>
+      </div>
+    </div>
+    <div class="card show-card">
+      <div class="poster">Poster</div>
+      <div class="info">
+        <a class="artist" href="event-detail.html">The Black Keys</a>
+        <div class="detail">8:00 PM</div>
+        <div class="detail">Fri, Jul 11, 2026</div>
+        <a class="tickets" href="#">Get Tickets</a>
+      </div>
+    </div>
+    <div class="card show-card">
+      <div class="poster" style="background:linear-gradient(135deg,var(--mauve),var(--mandarin));">Poster</div>
+      <div class="info">
+        <a class="artist" href="event-detail.html">Local H</a>
+        <div class="detail">9:00 PM</div>
+        <div class="detail">Sat, Jul 12, 2026</div>
+        <a class="tickets" href="#">Get Tickets</a>
+      </div>
+    </div>
+    <div class="card show-card">
+      <div class="poster" style="background:linear-gradient(135deg,var(--deep),var(--night));">Poster</div>
+      <div class="info">
+        <a class="artist" href="event-detail.html">Drive-By Truckers</a>
+        <div class="detail">8:00 PM</div>
+        <div class="detail">Thu, Jul 17, 2026</div>
+        <a class="tickets" href="#">Get Tickets</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

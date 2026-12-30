@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V4 — Minimal Editorial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --night: #14365d; --mandarin: #d85c27; --mauve: #A96762; --off: #FAF9F6; --grey: #6C757D; --grey2: #A9A9A9; --border: #ebe8e3; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Roboto, sans-serif; background: var(--off); color: #2a2a2a; }
+    .preview-banner { background: var(--mandarin); color: #fff; text-align: center; padding: 0.5rem; font-size: 0.8rem; }
+    .preview-banner a { color: #fff; }
+    .header { background: var(--night); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; }
+    .header nav a { color: #fff; text-decoration: none; margin-left: 1.25rem; font-size: 0.95rem; }
+    .section-label { max-width: 720px; margin: 2.5rem auto 0.75rem; padding: 0 2rem; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--grey); }
+    .container { max-width: 720px; margin: 0 auto 4rem; padding: 0 2rem; }
+    h1 { font-family: 'Source Serif 4', Georgia, serif; font-size: 2rem; font-weight: 600; color: var(--night); margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+    .lede { color: var(--grey); font-size: 0.9rem; margin-bottom: 2.5rem; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+    /* Inbox — flat list, no cards */
+    .inbox-row { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 0; border-bottom: 1px solid var(--border); cursor: pointer; transition: opacity 0.15s; }
+    .inbox-row:hover { opacity: 0.75; }
+    .inbox-row.unread .inbox-name { font-weight: 600; }
+    .inbox-name { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.05rem; color: var(--night); }
+    .inbox-preview { font-size: 0.85rem; color: var(--grey); margin-top: 3px; }
+    .inbox-time { font-size: 0.75rem; color: var(--grey2); flex-shrink: 0; margin-left: 1rem; }
+    .new-msg { display: flex; gap: 0.75rem; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
+    .new-msg input { flex: 1; border: none; border-bottom: 1px solid var(--border); padding: 0.5rem 0; font: inherit; background: transparent; outline: none; }
+    .new-msg input:focus { border-bottom-color: var(--mandarin); }
+    .new-msg button { background: none; border: 1px solid var(--night); color: var(--night); padding: 0.45rem 1rem; font: inherit; cursor: pointer; border-radius: 2px; }
+    /* Thread — letter style */
+    .letter { padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
+    .letter:last-child { border-bottom: none; }
+    .letter-author { font-family: 'Source Serif 4', Georgia, serif; font-size: 1rem; color: var(--night); font-weight: 600; }
+    .letter-date { font-size: 0.75rem; color: var(--grey2); margin-left: 0.75rem; font-family: Roboto, sans-serif; font-weight: 400; }
+    .letter p { margin-top: 0.65rem; font-size: 0.95rem; line-height: 1.65; color: #3a3a3a; }
+    .reply-box { margin-top: 2rem; }
+    .reply-box textarea { width: 100%; border: none; border-bottom: 1px solid var(--border); padding: 0.75rem 0; font: inherit; min-height: 80px; resize: vertical; background: transparent; outline: none; }
+    .reply-box textarea:focus { border-bottom-color: var(--mandarin); }
+    .reply-actions { display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.85rem; color: var(--grey); }
+    .reply-actions button { background: var(--night); color: #fff; border: none; padding: 0.5rem 1.25rem; font: inherit; cursor: pointer; border-radius: 2px; }
+    /* Board */
+    .board-heading { font-family: 'Source Serif 4', Georgia, serif; font-size: 1.35rem; color: var(--night); margin-bottom: 2rem; line-height: 1.3; }
+    .comment { padding: 1.75rem 0; border-top: 1px solid var(--border); }
+    .comment.reply { padding-left: 2rem; border-left: 2px solid var(--border); margin-left: 0.5rem; }
+    .comment-head { margin-bottom: 0.5rem; }
+    .comment-author { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; color: var(--night); }
+    .comment-meta { font-size: 0.75rem; color: var(--grey2); }
+    .comment p { font-size: 0.925rem; line-height: 1.65; color: #3a3a3a; }
+    .comment-actions { margin-top: 0.75rem; font-size: 0.75rem; }
+    .comment-actions a { color: var(--grey2); text-decoration: none; margin-right: 1rem; }
+    .post-form textarea { width: 100%; border: 1px solid var(--border); padding: 1rem; font: inherit; min-height: 100px; background: #fff; margin-bottom: 1rem; resize: vertical; outline: none; }
+    .post-form textarea:focus { border-color: var(--night); }
+    .post-form button { background: var(--night); color: #fff; border: none; padding: 0.55rem 1.25rem; font: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Design Preview V4 — <a href="index.html">Back to all versions</a></div>
+  <header class="header"><strong>Chattanooga Live Music</strong><nav><a href="#">Shows</a><a href="#">Venues</a><a href="#" class="active">Messages</a><a href="#">Exit</a></nav></header>
+
+  <p class="section-label">Messages — Inbox</p>
+  <div class="container">
+    <h1>Messages</h1>
+    <p class="lede">Signed in as you@example.com</p>
+    <div class="new-msg">
+      <input type="email" placeholder="Start chat with email" value="alex@example.com">
+      <button>New message</button>
+    </div>
+    <div class="inbox-row unread">
+      <div><div class="inbox-name">Alex Rivera</div><div class="inbox-preview">See you at The Signal tonight?</div></div>
+      <div class="inbox-time">2:14 PM</div>
+    </div>
+    <div class="inbox-row">
+      <div><div class="inbox-name">Jordan Kim</div><div class="inbox-preview">That poster looks amazing</div></div>
+      <div class="inbox-time">Yesterday</div>
+    </div>
+    <div class="inbox-row">
+      <div><div class="inbox-name">Sam Ortiz</div><div class="inbox-preview">No messages yet</div></div>
+    </div>
+  </div>
+
+  <p class="section-label">Messages — Thread</p>
+  <div class="container">
+    <h1 style="font-size:1.5rem;">Alex Rivera</h1>
+    <hr>
+    <div class="letter">
+      <span class="letter-author">Alex Rivera</span><span class="letter-date">Today, 1:02 PM</span>
+      <p>Hey! Are you going to the show at The Signal on Friday?</p>
+    </div>
+    <div class="letter">
+      <span class="letter-author">You</span><span class="letter-date">Today, 1:18 PM</span>
+      <p>Definitely — I got tickets last week. Want to meet up beforehand?</p>
+    </div>
+    <div class="letter">
+      <span class="letter-author">Alex Rivera</span><span class="letter-date">Today, 2:14 PM</span>
+      <p>See you at The Signal tonight?</p>
+    </div>
+    <div class="reply-box">
+      <textarea placeholder="Write a message…"></textarea>
+      <div class="reply-actions"><span>Attach photo</span><button>Send</button></div>
+    </div>
+  </div>
+
+  <p class="section-label">Event Board</p>
+  <div class="container">
+    <h2 class="board-heading">Discussion: The Black Keys — Fri, Jul 11</h2>
+    <div class="post-form">
+      <textarea placeholder="Share something about this show or venue…"></textarea>
+      <button>Post</button>
+    </div>
+    <div class="comment">
+      <div class="comment-head"><span class="comment-author">Morgan Reed</span> <span class="comment-meta">· Jul 3, 4:22 PM</span></div>
+      <p>Anyone know what time doors open? Trying to plan dinner nearby.</p>
+      <div class="comment-actions"><a href="#">Report</a></div>
+    </div>
+    <div class="comment reply">
+      <div class="comment-head"><span class="comment-author">Taylor Chen</span> <span class="comment-meta">· Jul 3, 5:01 PM</span></div>
+      <p>Doors at 7, show at 8. Hi-Fi Clyde's is great if you're walking over from parking.</p>
+      <div class="comment-actions"><a href="#">Report</a></div>
+    </div>
+    <div class="comment">
+      <div class="comment-head"><span class="comment-author">Dana Lopez</span> <span class="comment-meta">· Jul 4, 9:15 AM</span></div>
+      <p>Selling one extra GA ticket at face value — DM me if interested.</p>
+      <div class="comment-actions"><a href="#">Report</a></div>
+    </div>
+  </div>
+</body>
+</html>

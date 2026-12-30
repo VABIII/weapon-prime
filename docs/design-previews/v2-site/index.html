@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V2 Site Preview — All Pages</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="v2-shared.css">
+  <style>
+    .hub { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+    .hub h1 { color: var(--mandarin); font-size: 1.75rem; font-weight: 500; margin-bottom: 0.5rem; }
+    .hub p { color: var(--grey); margin-bottom: 1.5rem; line-height: 1.6; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.85rem; }
+    .hub-grid a {
+      display: block;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      text-decoration: none;
+      color: var(--night);
+      box-shadow: var(--card-shadow);
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .hub-grid a:hover { box-shadow: var(--panel-shadow); border-color: var(--mandarin); }
+    .hub-grid a strong { display: block; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .hub-grid a span { font-size: 0.8rem; color: var(--grey); line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">V2 Split Panel — Full site preview · <a href="../messaging-board/v2-split-panel.html">Messaging detail preview</a></div>
+  <header class="header">
+    <strong>Chattanooga Live Music</strong>
+    <nav>
+      <a href="home.html">Shows</a>
+      <a href="venues.html">Venues</a>
+      <a href="messages.html">Messages</a>
+      <a href="login.html">Backstage</a>
+    </nav>
+  </header>
+  <div class="hub">
+    <h1>V2 Design — All Pages</h1>
+    <p>Same crisp split-panel aesthetic applied across every route. Structure matches the live app; content is representative mock data.</p>
+    <div class="hub-grid">
+      <a href="home.html"><strong>Home / Shows</strong><span>Today's shows grid or upcoming cards + logo hero</span></a>
+      <a href="home-no-shows.html"><strong>Home — No Shows</strong><span>Empty state variant</span></a>
+      <a href="venues.html"><strong>Venues</strong><span>Venue list cards</span></a>
+      <a href="venue-shows.html"><strong>Venue Shows</strong><span>Hero, info panel, event list + sub-nav</span></a>
+      <a href="event-detail.html"><strong>Event Detail</strong><span>Single show poster + ticket link</span></a>
+      <a href="venue-community.html"><strong>Venue Community</strong><span>Composer on top, board threads below</span></a>
+      <a href="event-community.html"><strong>Event Discussion</strong><span>Same board pattern for a specific show</span></a>
+      <a href="messages.html"><strong>Messages</strong><span>Split panel inbox + thread</span></a>
+      <a href="login.html"><strong>Login</strong><span>Sign-in card</span></a>
+      <a href="about.html"><strong>About</strong><span>Prose content panel</span></a>
+    </div>
+  </div>
+</body>
+</html>

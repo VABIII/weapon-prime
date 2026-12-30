@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V3 — Timeline Thread</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --night: #14365d; --mandarin: #d85c27; --mauve: #A96762; --deep: #2F5C8F; --off: #FAF9F6; --grey: #6C757D; --grey2: #A9A9A9; --border: #e0ddd6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Roboto, sans-serif; background: var(--off); color: #333; }
+    .preview-banner { background: var(--mandarin); color: #fff; text-align: center; padding: 0.5rem; font-size: 0.8rem; }
+    .preview-banner a { color: #fff; }
+    .header { background: var(--night); color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; }
+    .header nav a { color: #fff; text-decoration: none; margin-left: 1.25rem; }
+    .header nav a.active { font-weight: 600; }
+    .section-label { max-width: 900px; margin: 2rem auto 0.75rem; padding: 0 1.5rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--grey); }
+    .container { max-width: 900px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+    h1 { color: var(--mandarin); font-size: 1.75rem; font-weight: 500; margin-bottom: 1.5rem; }
+    /* Inbox as timeline list */
+    .timeline-list { position: relative; padding-left: 1.5rem; }
+    .timeline-list::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(var(--deep), var(--mandarin)); border-radius: 1px; }
+    .tl-item { position: relative; padding: 0 0 1.25rem 1.25rem; }
+    .tl-item::before { content: ''; position: absolute; left: -1.35rem; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--deep); }
+    .tl-item.unread::before { background: var(--mandarin); border-color: var(--mandarin); }
+    .tl-card { background: #fff; border-radius: 10px; padding: 1rem 1.15rem; border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s; }
+    .tl-card:hover { transform: translateX(4px); }
+    .tl-card strong { color: var(--night); font-size: 0.95rem; }
+    .tl-card p { font-size: 0.85rem; color: var(--grey); margin-top: 4px; }
+    .tl-card time { font-size: 0.7rem; color: var(--grey2); float: right; }
+    /* Chat bubbles with tails */
+    .chat-area { background: #fff; border-radius: 16px; border: 1px solid var(--border); padding: 1.5rem; margin-bottom: 1rem; }
+    .chat-row { display: flex; gap: 0.65rem; margin-bottom: 1rem; align-items: flex-end; }
+    .chat-row.me { flex-direction: row-reverse; }
+    .chat-av { width: 32px; height: 32px; border-radius: 50%; background: var(--deep); color: #fff; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+    .chat-row.me .chat-av { background: var(--mandarin); }
+    .bubble-wrap { max-width: 65%; }
+    .bubble { padding: 0.65rem 0.9rem; border-radius: 18px; font-size: 0.875rem; line-height: 1.45; position: relative; }
+    .chat-row:not(.me) .bubble { background: #f0eeea; color: #333; border-bottom-left-radius: 4px; }
+    .chat-row.me .bubble { background: var(--night); color: #fff; border-bottom-right-radius: 4px; }
+    .bubble-label { font-size: 0.65rem; color: var(--grey2); margin-bottom: 2px; padding: 0 4px; }
+    .chat-row.me .bubble-label { text-align: right; }
+    .compose { background: #fff; border-radius: 12px; padding: 1rem; border: 1px solid var(--border); display: flex; gap: 0.5rem; align-items: flex-end; }
+    .compose textarea { flex: 1; border: none; font: inherit; resize: none; min-height: 44px; outline: none; }
+    .compose button { background: var(--mandarin); color: #fff; border: none; padding: 0.55rem 1.1rem; border-radius: 20px; font-weight: 500; cursor: pointer; }
+    /* Board timeline */
+    .board-timeline { position: relative; padding-left: 2rem; }
+    .board-timeline::before { content: ''; position: absolute; left: 11px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+    .board-node { position: relative; margin-bottom: 1.5rem; }
+    .board-node::before { content: ''; position: absolute; left: -1.65rem; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--night); border: 3px solid var(--off); }
+    .board-node.reply::before { width: 10px; height: 10px; left: -1.45rem; background: var(--mauve); }
+    .board-node.reply { margin-left: 1.5rem; }
+    .node-card { background: #fff; border-radius: 10px; padding: 1rem 1.15rem; border: 1px solid var(--border); }
+    .node-head { display: flex; justify-content: space-between; margin-bottom: 0.35rem; }
+    .node-head strong { color: var(--night); font-size: 0.9rem; }
+    .node-head span { font-size: 0.75rem; color: var(--grey2); }
+    .node-card p { font-size: 0.875rem; line-height: 1.5; color: #444; }
+    .composer-box { background: #fff; border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border); margin-bottom: 2rem; }
+    .composer-box textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; font: inherit; min-height: 90px; margin-bottom: 0.75rem; }
+    .btn { background: var(--mandarin); color: #fff; border: none; padding: 0.55rem 1.1rem; border-radius: 8px; cursor: pointer; font: inherit; }
+    .board-title { color: var(--night); font-size: 1.2rem; font-weight: 500; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">Design Preview V3 — <a href="index.html">Back to all versions</a></div>
+  <header class="header"><strong>Chattanooga Live Music</strong><nav><a href="#">Shows</a><a href="#">Venues</a><a href="#" class="active">Messages</a><a href="#">Exit</a></nav></header>
+
+  <p class="section-label">Messages — Timeline inbox</p>
+  <div class="container">
+    <h1>Messages</h1>
+    <div class="timeline-list">
+      <div class="tl-item unread">
+        <div class="tl-card"><time>2:14 PM</time><strong>Alex Rivera</strong><p>See you at The Signal tonight?</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-card"><time>Yesterday</time><strong>Jordan Kim</strong><p>That poster looks amazing</p></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-card"><strong>Sam Ortiz</strong><p>No messages yet — say hello</p></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-label">Messages — Bubble thread</p>
+  <div class="container">
+    <h1 style="font-size:1.25rem;color:var(--night);">Alex Rivera</h1>
+    <div class="chat-area">
+      <div class="chat-row">
+        <div class="chat-av">AR</div>
+        <div class="bubble-wrap"><div class="bubble-label">Alex · 1:02 PM</div><div class="bubble">Hey! Are you going to the show at The Signal on Friday?</div></div>
+      </div>
+      <div class="chat-row me">
+        <div class="chat-av">You</div>
+        <div class="bubble-wrap"><div class="bubble-label">You · 1:18 PM</div><div class="bubble">Definitely — I got tickets last week. Want to meet up beforehand?</div></div>
+      </div>
+      <div class="chat-row">
+        <div class="chat-av">AR</div>
+        <div class="bubble-wrap"><div class="bubble-label">Alex · 2:14 PM</div><div class="bubble">See you at The Signal tonight?</div></div>
+      </div>
+    </div>
+    <div class="compose"><textarea placeholder="Write a message…" rows="1"></textarea><button>Send</button></div>
+  </div>
+
+  <p class="section-label">Event Board — Vertical timeline</p>
+  <div class="container">
+    <h2 class="board-title">Discussion: The Black Keys — Fri, Jul 11</h2>
+    <div class="composer-box">
+      <textarea placeholder="Share something about this show or venue…"></textarea>
+      <button class="btn">Post</button>
+    </div>
+    <div class="board-timeline">
+      <div class="board-node">
+        <div class="node-card">
+          <div class="node-head"><strong>Morgan Reed</strong><span>Jul 3, 4:22 PM</span></div>
+          <p>Anyone know what time doors open? Trying to plan dinner nearby.</p>
+        </div>
+      </div>
+      <div class="board-node reply">
+        <div class="node-card">
+          <div class="node-head"><strong>Taylor Chen</strong><span>Jul 3, 5:01 PM</span></div>
+          <p>Doors at 7, show at 8. Hi-Fi Clyde's is great if you're walking over from parking.</p>
+        </div>
+      </div>
+      <div class="board-node">
+        <div class="node-card">
+          <div class="node-head"><strong>Dana Lopez</strong><span>Jul 4, 9:15 AM</span></div>
+          <p>Selling one extra GA ticket at face value — DM me if interested.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

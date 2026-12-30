@@ -1,0 +1,21 @@
+[Unit]
+Description=CLM Cable API (LAN test)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vabiii
+WorkingDirectory=/srv/clm/prod/compose/cable
+EnvironmentFile=/srv/clm/prod/compose/cable-api.lan.env
+Environment=DOTNET_ROOT=/home/vabiii/.dotnet
+Environment=PATH=/home/vabiii/.dotnet:/usr/bin:/bin
+Environment=DOTNET_USE_LAUNCH_SETTINGS=false
+Environment=ASPNETCORE_URLS=http://0.0.0.0:5265
+Environment=ASPNETCORE_ENVIRONMENT=Development
+ExecStart=/home/vabiii/.dotnet/dotnet run --project CableApi/CableApi.csproj --no-launch-profile
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

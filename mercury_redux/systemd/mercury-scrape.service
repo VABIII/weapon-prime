@@ -4,10 +4,10 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=/opt/mercury_redux
-EnvironmentFile=/opt/mercury_redux/.env
-ExecStart=/usr/bin/npm run mercury:main
-User=pi
+WorkingDirectory=/srv/clm/prod/compose/mercury_redux
+EnvironmentFile=/srv/clm/prod/compose/mercury_redux/.env
+ExecStart=/srv/clm/prod/compose/mercury_redux/scripts/run-mercury-docker.sh
+User=vabiii
 
 [Install]
 WantedBy=multi-user.target

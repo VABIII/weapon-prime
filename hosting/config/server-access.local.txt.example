@@ -1,0 +1,8 @@
+# Copy to server-access.local.txt (gitignored) — your private quick-reference card.
+# Do not commit server-access.local.txt.
+
+SSH command:  ssh vabiii@192.168.40.186
+Username:     vabiii
+Password:     <your-ssh-password>
+
+Cockpit URL:  https://192.168.40.186:9090
